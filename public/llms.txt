@@ -1,0 +1,44 @@
+# EasyBeadPattern
+
+> Free bead pattern maker that runs in the browser. Turn a photo, a word or a pixel art from the library into a pattern for fuse beads (Perler, Hama, Artkal S, Nabbi, MARD) or beadwork (kandi, pony beads, bead loom, peyote, brick stitch, alpha friendship bracelets), plus cross stitch with DMC floss. Every pattern comes with a bead count per colour, the real brand colour codes, a PNG and a printable PDF split into 29 × 29 pegboards. No sign-up; images are converted on the visitor's device and never uploaded.
+
+## Pattern makers (fuse beads)
+
+- [Bead pattern maker](https://easybeadpattern.com/): photo to bead pattern, any of the five fuse bead brands.
+- [Perler bead pattern maker](https://easybeadpattern.com/perler-bead-pattern-maker): matched to 103 Perler Midi colours.
+- [Hama bead pattern maker](https://easybeadpattern.com/hama-bead-pattern-maker): matched to 92 Hama Midi colours with H codes.
+- [Artkal bead pattern maker](https://easybeadpattern.com/artkal-bead-pattern-maker): matched to 199 Artkal S colours.
+- [Nabbi bead pattern maker](https://easybeadpattern.com/nabbi-bead-pattern-maker): matched to 30 Nabbi BioBeads colours.
+- [MARD bead pattern maker](https://easybeadpattern.com/mard-bead-pattern-maker): matched to 291 MARD colours with their A1/B5-style codes.
+- [Bead pattern designer](https://easybeadpattern.com/designer): blank pegboard to draw a pattern bead by bead.
+- [Bead letters](https://easybeadpattern.com/bead-letters): type a word or name and get it as a bead pattern.
+
+## Beadwork and stitching
+
+- [Pony bead pattern maker](https://easybeadpattern.com/pony-bead-pattern-maker)
+- [Kandi pattern maker](https://easybeadpattern.com/kandi-pattern-maker)
+- [Bead loom pattern maker](https://easybeadpattern.com/bead-loom-pattern-maker)
+- [Peyote pattern maker](https://easybeadpattern.com/peyote-pattern-maker): offset columns, odd or even count.
+- [Brick stitch pattern maker](https://easybeadpattern.com/brick-stitch-pattern-maker)
+- [Alpha friendship bracelet pattern maker](https://easybeadpattern.com/friendship-bracelet-pattern-maker)
+- [Cross stitch pattern maker](https://easybeadpattern.com/cross-stitch-pattern-maker): matched to 273 DMC floss colours.
+
+## Patterns and colour charts
+
+- [Free bead patterns](https://easybeadpattern.com/patterns): about 3,000 small patterns from a shared library, each with size, colour count, bead count and difficulty; browse by [theme](https://easybeadpattern.com/patterns/tag), [A to Z](https://easybeadpattern.com/patterns/a-z) or [level](https://easybeadpattern.com/patterns/level/easy).
+- [Bead colour charts](https://easybeadpattern.com/colors): every colour with its code and hex value for Perler, Hama, Artkal, Nabbi, MARD and DMC floss.
+
+## Guides
+
+- [How to turn a photo into a bead pattern](https://easybeadpattern.com/guides/how-to-turn-a-photo-into-a-bead-pattern)
+- [How to read a bead pattern](https://easybeadpattern.com/guides/how-to-read-a-bead-pattern)
+- [Perler vs Hama vs Artkal vs MARD](https://easybeadpattern.com/guides/perler-vs-hama-vs-artkal)
+- [How to iron fuse beads](https://easybeadpattern.com/guides/how-to-iron-fuse-beads)
+
+## Other languages
+
+German, Japanese, Portuguese, French, Spanish, Dutch, Polish, Swedish, Danish, Norwegian and Italian versions of the main makers, e.g. [Bügelperlen Vorlagen](https://easybeadpattern.com/de/buegelperlen-vorlagen) and [アイロンビーズ 図案](https://easybeadpattern.com/ja/aironbiizu-zuan).
+
+## Open data
+
+- [bead-color-codes](https://github.com/comficker/bead-color-codes): the palettes, cross-brand conversion tables and craft geometry behind the site (MIT / CC BY 4.0).

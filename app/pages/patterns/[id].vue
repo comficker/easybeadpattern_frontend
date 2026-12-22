@@ -107,7 +107,7 @@ useSeo({
           <template v-if="art.taxonomies[0]"><NuxtLink :to="`/patterns/tag/${art.taxonomies[0].id_string}`">{{ art.taxonomies[0].name }}</NuxtLink> / </template>
           {{ name }}
         </p>
-        <h1>{{ name }} bead pattern</h1>
+        <h1>{{ seoTitle }}</h1>
         <p>
           <NuxtLink :to="`/patterns/size/${size}`">{{ sizeLabel(size) }} beads</NuxtLink>,
           {{ e.beads }} beads in {{ e.colors }} colour{{ e.colors > 1 ? 's' : '' }},

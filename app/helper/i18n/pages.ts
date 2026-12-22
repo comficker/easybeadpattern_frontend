@@ -380,7 +380,7 @@ export const PAGES: Record<Locale, LocalePage[]> = {
             metaDescription: 'Lag et perlemønster fra et foto i de ekte fargene fra Hama, Perler eller Artkal, med antall perler per farge og én side per brett. Gratis.',
             steps: NO_STEPS, faq: NO_FAQ},
         {slug: 'hama-perler-moenstre', en: '/hama-bead-pattern-maker', kind: 'maker', brand: 'hama',
-            h1: 'Mønstre til Hama perler',
+            h1: 'Lag mønster til Hama perler fra et foto',
             intro: 'Bildet blir matchet mot de ekte Hama Midi-fargene med H-kodene sine, så handlelisten stemmer med boksene i butikken.',
             metaTitle: 'Hama perler mønster fra foto',
             metaDescription: 'Lag et mønster til Hama perler fra et foto, matchet mot de ekte Hama Midi-fargene med H-koder, med antall perler per farge og én side per brett.',
