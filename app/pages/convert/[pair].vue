@@ -69,27 +69,25 @@ useSeo({
         Every regular {{ from.line }} colour and the closest {{ to.line }} bead.
         {{ good }} of {{ stats.total }} have a very close or close match, {{ stats.near }} are near, and {{ stats.none }} have nothing close in {{ to.name }}.
       </p>
-      <div class="chart-cta">
+      <div class="conv-tools">
         <input v-model="q" type="search" class="search-input" :placeholder="`Search a ${from.name} code or colour`" :aria-label="`Search a ${from.name} code or colour`">
-        <NuxtLink v-if="reverse" :to="`/convert/${convertSlug(reverse)}`" class="btn">{{ to.name }} to {{ from.name }}</NuxtLink>
+        <NuxtLink v-if="reverse" :to="`/convert/${convertSlug(reverse)}`" class="btn"><Icon name="swap" />{{ to.name }} to {{ from.name }}</NuxtLink>
       </div>
-      <div class="fact-table-wrap">
-        <div class="conv" role="table" :aria-label="title">
+      <div class="conv" role="table" :aria-label="title">
           <div class="conv-row conv-head" role="row">
-            <span role="columnheader">{{ from.name }}</span><span role="columnheader">Closest {{ to.name }}</span><span role="columnheader">Match</span>
+            <span role="columnheader">{{ from.name }}</span><span role="columnheader">{{ to.name }}</span><span role="columnheader">ΔE</span>
           </div>
           <div v-for="(chunk, i) in chunks" :key="i" class="conv-chunk" role="rowgroup">
             <div v-for="r in chunk" :key="r.from.code" class="conv-row" role="row">
               <span role="cell"><span class="fact-bead"><span class="bead-dot" :style="{background: r.from.hex}" /><span><strong>{{ r.from.code }}</strong> {{ label(r.from) }}</span></span></span>
               <span role="cell"><span class="fact-bead"><span class="bead-dot" :style="{background: r.to.hex}" /><span><strong>{{ r.to.code }}</strong> {{ label(r.to) }}</span></span></span>
-              <span role="cell" class="muted">{{ r.q }} ({{ r.d.toFixed(1) }})</span>
+              <span role="cell" class="conv-q" :class="{'is-none': r.d >= 10}" :title="r.q"><span class="q-word">{{ r.q }}</span><b>{{ r.d.toFixed(1) }}</b></span>
             </div>
           </div>
-        </div>
       </div>
       <p v-if="!shown.length" class="muted stack-top">No {{ from.name }} colour matches “{{ q }}”.</p>
       <p class="muted small stack-top">
-        Match is the CIEDE2000 difference between published colour values: under 2 very close, under 5 close, under 10 near.
+        ΔE is the CIEDE2000 difference between published colour values: under 2 very close, under 5 close, under 10 near, 10 or more no close match.
         Screen colours are close, not exact.
       </p>
     </div>

@@ -1,19 +1,17 @@
 /* Rubik (SIL Open Font License, public/fonts/OFL-Rubik.txt), one variable file per subset. */
 @font-face {
-    font-family: 'Rubik'; font-style: normal; font-weight: 400 700; font-display: optional;
+    font-family: 'Rubik'; font-style: normal; font-weight: 400 700; font-display: swap;
     src: url(/fonts/rubik-latin-ext.woff2) format('woff2');
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
-/* Rubik is preloaded and `optional`: used when it arrives in time, never
-   swapped in late (a late swap re-wrapped text and moved long tables, CLS 0.16).
-   Arial resized to Rubik's metrics (width 103.4%, ascender 935, descender 250
+/* Arial resized to Rubik's metrics (width 103.4%, ascender 935, descender 250
    per 1000), so text doesn't reflow when Rubik arrives: no layout shift. */
 @font-face {
     font-family: 'Rubik Fallback'; src: local('Arial'), local('Helvetica'), local('Liberation Sans');
     size-adjust: 103.4%; ascent-override: 90.4%; descent-override: 24.2%; line-gap-override: 0%;
 }
 @font-face {
-    font-family: 'Rubik'; font-style: normal; font-weight: 400 700; font-display: optional;
+    font-family: 'Rubik'; font-style: normal; font-weight: 400 700; font-display: swap;
     src: url(/fonts/rubik-latin.woff2) format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
@@ -349,13 +347,29 @@ details.more > * + * { margin-top: var(--sp-3); }
 /* Conversion chart as a grid, in blocks of 20 rows: blocks off screen are not
    laid out until scrolled to (content-visibility), so a 170-row chart does
    not hold up the first paint. Every row is still in the HTML. */
-.conv { min-width: 560px; font-size: var(--text-sm); }
-.conv-row { display: grid; grid-template-columns: 38% 38% 24%; border-bottom: 1px solid var(--line); }
-.conv-row > span { padding: var(--sp-1) var(--sp-3); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.conv-head > span { padding: var(--sp-2) var(--sp-3); font-weight: 500; color: var(--muted); }
-.conv-chunk { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+.conv { max-width: 760px; font-size: var(--text-md); border-top: 1px solid var(--line); }
+.conv-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 160px; align-items: center; min-height: var(--ctl-lg); border-bottom: 1px solid var(--line); }
+.conv-row > span { padding: 0 var(--sp-3); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-row > span:first-child { padding-left: 0; }
+.conv-row > span:last-child { padding-right: 0; text-align: right; }
+.conv-head { min-height: var(--ctl-md); font-size: var(--text-xs); font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.conv-chunk { content-visibility: auto; contain-intrinsic-size: auto 800px; }
 .conv .fact-bead { display: flex; min-width: 0; }
 .conv .fact-bead > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.conv-q { color: var(--muted); font-variant-numeric: tabular-nums; }
+.conv-q b { font-weight: 500; color: var(--ink); }
+.conv-q .q-word { margin-right: var(--sp-2); }
+.conv-q.is-none, .conv-q.is-none b { color: var(--faint); }
+.conv-tools { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.conv-tools { max-width: 760px; }
+.conv-tools .search-input { flex: 1; min-width: 0; }
+@media (max-width: 599px) {
+    .conv-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; column-gap: var(--sp-2); }
+    .conv-row > span { padding: 0; }
+    .conv-q .q-word { display: none; }
+    .conv .bead-dot { width: 16px; height: 16px; }
+    .conv .bead-dot::after { inset: 5px; }
+}
 .fact-bead { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .fact-bead .bead-dot { flex: none; }
 .swap-panel { border-top: 1px solid var(--line); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }
