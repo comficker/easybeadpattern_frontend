@@ -37,6 +37,10 @@ useSeo({
         The whole library by name:
         <NuxtLink to="/patterns/a-z">all bead patterns A to Z</NuxtLink>,
         or pick a <NuxtLink to="/patterns/tag">theme</NuxtLink>.
+        Themed picks: <NuxtLink to="/perler-bead-ideas">Perler bead ideas</NuxtLink>,
+        <NuxtLink to="/hama-bead-ideas">Hama bead ideas</NuxtLink>,
+        <NuxtLink to="/kandi-bracelet-ideas">kandi bracelet ideas</NuxtLink> and
+        <NuxtLink to="/pony-bead-patterns">pony bead patterns</NuxtLink>.
       </p>
     </div>
   </PatternListing>

@@ -337,6 +337,12 @@ details.more > * + * { margin-top: var(--sp-3); }
 .bead-row .count { font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
 .bead-dot { width: 20px; height: 20px; border-radius: 50%; position: relative; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
 .bead-dot::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+.fact-table-wrap { overflow-x: auto; }
+.fact-table { border-collapse: collapse; font-size: var(--text-sm); min-width: 560px; }
+.fact-table th { text-align: left; font-weight: 500; color: var(--muted); padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); }
+.fact-table td { padding: var(--sp-1) var(--sp-3); border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.fact-bead { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.fact-bead .bead-dot { flex: none; }
 .swap-panel { border-top: 1px solid var(--line); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(24px, 1fr)); gap: var(--sp-2); max-height: 190px; overflow: auto; padding: 2px; }
 .swatches button { aspect-ratio: 1; border-radius: 50%; border: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }

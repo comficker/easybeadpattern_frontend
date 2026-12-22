@@ -1,3 +1,8 @@
+import {patternScore} from '../../../app/helper/rank'
+
+// Names of characters and brands that belong to someone else.
+const NOT_OURS = /minecraft|pok[eé]mon|pikachu|mario|luigi|sonic|zelda|kirby|marvel|iron man|thor|captain america|spider|batman|disney|mickey|hello kitty|sanrio|deku|midoriya|naruto|goku|among us|undertale|terraria|stardew|garfield|tom the cat|doge|snoopy|totoro|shrek|one[ -]piece|squirtle|litten|chocobo|chihiro|ghibli|adventure time|cuphead|minion|baymax|anime|fan-?art|cartoon|youtuber|meme/i
+
 // Filtered, paginated pattern list from the cached catalog.
 // ?tag= ?size=WxH ?level=easy|medium|hard ?related=<id_string> ?sort=new|small|large ?page= ?page_size=
 export default defineEventHandler(async (event) => {
@@ -8,6 +13,26 @@ export default defineEventHandler(async (event) => {
     if (q.tag) list = list.filter(i => i.tags.includes(String(q.tag)))
     if (q.size) list = list.filter(i => `${i.width}x${i.height}` === String(q.size))
     if (q.level) list = list.filter(i => i.level === q.level)
+    // ?pick=1: only finished-looking pieces for showcase pages (named,
+    // indexable, at least three colours, not the 1-bit icon sets).
+    // Showcase pages also skip names in other scripts and other people's
+    // characters and brands, and lead with the strongest pieces.
+    if (q.pick) {
+        list = list
+            .filter(i => i.indexable && i.colors >= 3 && !/1-bit/i.test(i.name) && /^[\x20-\x7E’]+$/.test(i.name) && !NOT_OURS.test(`${i.name} ${i.tags.join(' ')}`))
+            .map(i => ({i, s: patternScore(i)}))
+            .sort((x, y) => y.s - x.s || x.i.name.localeCompare(y.i.name))
+            .map(x => x.i)
+        // One of each subject: not "Apple Pie" and "Apple Pie on a Plate",
+        // nor a sprite sheet's "Idle Down" and "Idle Side".
+        const seen = new Set<string>()
+        list = list.filter(i => {
+            const k = i.name.toLowerCase().replace(/\s+(on a plate|idle\b.*|walk\b.*|\d+\b.*)$/, '').trim()
+            if (seen.has(k)) return false
+            seen.add(k)
+            return true
+        })
+    }
 
     if (q.related) {
         // Most shared tags first, then closest in size.

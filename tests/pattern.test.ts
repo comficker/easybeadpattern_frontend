@@ -451,3 +451,17 @@ describe('licenseUrl', () => {
         expect(licenseUrl('something-else')).toBeUndefined()
     })
 })
+
+import {brandTotals, patternFacts} from '../app/helper/beads/facts'
+
+test('pattern facts merge colours that land on the same bead', () => {
+    const red: [number, number, number] = [200, 30, 30]
+    const red2: [number, number, number] = [201, 31, 30]
+    const src = {width: 3, height: 1, cells: [red, red2, null]}
+    const f = patternFacts(src)
+    expect(f.beads).toBe(2)
+    expect(f.rows.length).toBe(1)
+    expect(f.rows[0]!.count).toBe(2)
+    expect(brandTotals(f, 'perler')[0]!.count).toBe(2)
+    expect(f.boards).toEqual({cols: 1, rows: 1})
+})

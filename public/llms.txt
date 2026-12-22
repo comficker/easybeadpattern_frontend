@@ -26,6 +26,7 @@
 ## Patterns and colour charts
 
 - [Free bead patterns](https://easybeadpattern.com/patterns): about 3,000 small patterns from a shared library, each with size, colour count, bead count and difficulty; browse by [theme](https://easybeadpattern.com/patterns/tag), [A to Z](https://easybeadpattern.com/patterns/a-z) or [level](https://easybeadpattern.com/patterns/level/easy).
+- Themed picks: [Perler bead ideas](https://easybeadpattern.com/perler-bead-ideas), [Hama bead ideas](https://easybeadpattern.com/hama-bead-ideas), [kandi bracelet ideas](https://easybeadpattern.com/kandi-bracelet-ideas), [pony bead patterns](https://easybeadpattern.com/pony-bead-patterns).
 - [Bead colour charts](https://easybeadpattern.com/colors): every colour with its code and hex value for Perler, Hama, Artkal, Nabbi, MARD and DMC floss.
 
 ## Guides

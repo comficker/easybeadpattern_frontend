@@ -2,12 +2,14 @@
 import {isCraftId} from '~/helper/beads/crafts'
 import {gridFromMapNumbers} from '~/helper/beads/pattern'
 import {licenseUrl} from '~/helper/license'
+import {FACT_BRANDS, beadSummary, brandTotals, patternFacts} from '~/helper/beads/facts'
+import {getBrand} from '~/helper/beads/brands'
 import type {ArtDetail, ArtRow} from '~/composables/useApi'
 
 const route = useRoute()
 const id = String(route.params.id)
 const [{data: entry}, {data: art, error}] = await Promise.all([
-    useFetch<ArtRow & { tagCounts: Record<string, number> }>(`/api/patterns/${id}`, {key: `entry-${id}`}),
+    useFetch<ArtRow & { tagCounts: Record<string, number>; siblings: { id_string: string; width: number; height: number }[] }>(`/api/patterns/${id}`, {key: `entry-${id}`}),
     useFetch<ArtDetail>(`/coloring/shared-pages/${id}/`, {
         baseURL: apiBase(),
         key: `pattern-${id}`,
@@ -37,6 +39,30 @@ const size = `${e.width}x${e.height}`
 const level = LEVELS[e.level]
 const tags = computed(() => a.taxonomies.map(t => ({...t, count: e.tagCounts?.[t.id_string]})))
 const site = useRuntimeConfig().public.siteUrl as string
+
+// Text built from the pattern's own pixels, so every page says something only
+// it can: the beads each brand needs, the boards, the finished size.
+const facts = patternFacts(source.value!)
+const brandNames = Object.fromEntries(FACT_BRANDS.map(id => [id, getBrand(id).name]))
+const totals = Object.fromEntries(FACT_BRANDS.map(id => [id, brandTotals(facts, id)]))
+const boardCount = facts.boards.cols * facts.boards.rows
+const boardText = boardCount === 1 ? 'one large 29 × 29 pegboard' : `${boardCount} large 29 × 29 pegboards, ${facts.boards.cols} across and ${facts.boards.rows} down`
+const cmText = `about ${facts.cm.w.toFixed(1)} × ${facts.cm.h.toFixed(1)} cm`
+const top = facts.rows[0]
+const faq = [
+    {
+        q: `How many beads does the ${name} pattern need?`,
+        a: `${facts.beads} beads in ${e.colors} colour${e.colors > 1 ? 's' : ''}. In Perler Midi beads that is ${beadSummary(totals.perler!)}.`,
+    },
+    {
+        q: `How big is the finished ${name}?`,
+        a: `${a.width} × ${a.height} beads, which fits on ${boardText}. With standard 5 mm beads it comes out ${cmText}; with mini beads it is about half that.`,
+    },
+    {
+        q: `Can I make it with Hama or Artkal beads instead of Perler?`,
+        a: `Yes. In Hama Midi you need ${beadSummary(totals.hama!)}. In Artkal S: ${beadSummary(totals.artkal!)}. Pick the brand above and the PDF and bead list switch to that brand's codes.`,
+    },
+]
 
 // Size in the title keeps same-named patterns apart and matches "16x16" searches.
 const seoTitle = `${name} bead pattern, ${a.width}×${a.height}`
@@ -89,6 +115,7 @@ useSeo({
             dateModified: a.updated,
             isAccessibleForFree: true,
         },
+        ldFaq(faq),
         ldBreadcrumbs([
             {name: 'Patterns', path: '/patterns'},
             ...(a.taxonomies[0] ? [{name: `${a.taxonomies[0].name} bead patterns`, path: `/patterns/tag/${a.taxonomies[0].id_string}`}] : []),
@@ -130,6 +157,57 @@ useSeo({
           <TagChips :tags="tags" label="Themes of this pattern" />
         </div>
       </div></div>
+    </section>
+    <section class="section section-flush">
+      <div class="wrap">
+        <h2>Beads for {{ name }}</h2>
+        <p class="listing-intro">
+          Every colour of the art matched to the closest bead in each brand. The bead list above can use fewer colours.
+        </p>
+        <div class="fact-table-wrap">
+          <table class="fact-table">
+            <thead>
+              <tr><th scope="col">Beads</th><th v-for="id in FACT_BRANDS" :key="id" scope="col">{{ brandNames[id] }}</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in facts.rows.slice(0, 24)" :key="r.hex">
+                <td>{{ r.count }}</td>
+                <td v-for="id in FACT_BRANDS" :key="id">
+                  <span class="fact-bead"><span class="bead-dot" :style="{background: r.beads[id]!.hex}" /><span><strong>{{ r.beads[id]!.code }}</strong> {{ r.beads[id]!.name }}</span></span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p v-if="facts.rows.length > 24" class="muted small stack-top">And {{ facts.rows.length - 24 }} more colours in the bead list above.</p>
+      </div>
+    </section>
+    <section class="section section-flush">
+      <div class="wrap">
+        <h2>How to make the {{ name }}</h2>
+        <ol class="steps">
+          <li><strong>Set up the board</strong><p>It fits on {{ boardText }}. The PDF has one page per board, labelled A1, A2 and so on.</p></li>
+          <li><strong>Sort the beads</strong><p>{{ facts.beads }} beads in {{ e.colors }} colour{{ e.colors > 1 ? 's' : '' }}. The biggest pile is {{ top ? `${top.count} × ${top.beads.perler!.code} ${top.beads.perler!.name}` : '' }} in Perler.</p></li>
+          <li><strong>Place them</strong><p>Work row by row from the printed page, or open Build mode and tap each bead as you place it.</p></li>
+          <li><strong>Iron it</strong><p>Cover with ironing paper, fuse one side, flip and fuse the back, then cool it under a book. Finished size: {{ cmText }}. <NuxtLink to="/guides/how-to-iron-fuse-beads">How to iron fuse beads</NuxtLink>.</p></li>
+        </ol>
+      </div>
+    </section>
+    <section v-if="e.siblings?.length" class="section section-flush">
+      <div class="wrap">
+        <h2>{{ name }} in other sizes</h2>
+        <p class="listing-intro">
+          <template v-for="(s, i) in e.siblings" :key="s.id_string"><template v-if="i">, </template><NuxtLink :to="`/patterns/${s.id_string}`">{{ name }}, {{ s.width }} × {{ s.height }}</NuxtLink></template>.
+        </p>
+      </div>
+    </section>
+    <section class="section section-flush">
+      <div class="wrap">
+        <h2>Questions about this pattern</h2>
+        <div class="faq">
+          <details v-for="f in faq" :key="f.q"><summary>{{ f.q }}</summary><p>{{ f.a }}</p></details>
+        </div>
+      </div>
     </section>
     <section class="section section-flush">
       <div class="wrap">

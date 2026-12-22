@@ -61,6 +61,7 @@ export interface PatternFilter {
     level?: Level
     related?: string
     sort?: 'new' | 'small' | 'large'
+    pick?: 1
     page?: number
     page_size?: number
 }

@@ -2,6 +2,7 @@ import {BRAND_IDS, CHART_IDS, getBrand} from '../../app/helper/beads/brands'
 import {BEADWORK_IDS, CRAFTS} from '../../app/helper/beads/crafts'
 import {ALL_LOCALE_PATHS} from '../../app/helper/i18n/pages'
 import {GUIDES} from '../../app/helper/guides'
+import {IDEA_PAGES} from '../../app/helper/ideas'
 import {AZ_LETTERS, azLetter, azPath} from '../../app/helper/az'
 import {SITEMAP_PATTERNS, bestPatterns} from '../../app/helper/rank'
 
@@ -17,6 +18,7 @@ export default defineCachedEventHandler(async (event) => {
     paths.push(...ALL_LOCALE_PATHS)
     for (const id of CHART_IDS) paths.push(`/colors/${id}`)
     paths.push('/guides', ...GUIDES.map(g => `/guides/${g.slug}`))
+    paths.push(...IDEA_PAGES.map(p => `/${p.slug}`))
     // Listing pages below MIN_INDEX are noindex, so they stay out of the sitemap.
     for (const [level, n] of Object.entries(levels)) if (n >= MIN_INDEX) paths.push(`/patterns/level/${level}`)
     for (const s of sizes) if (s.count >= MIN_INDEX) paths.push(`/patterns/size/${s.size}`)

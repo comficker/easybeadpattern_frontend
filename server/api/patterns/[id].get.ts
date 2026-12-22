@@ -7,5 +7,11 @@ export default defineEventHandler(async (event) => {
     const item = items.find(i => i.id_string === id)
     if (!item) throw createError({statusCode: 404, statusMessage: 'Pattern not found'})
     const counts = Object.fromEntries(tags.filter(t => item.tags.includes(t.id_string)).map(t => [t.id_string, t.count]))
-    return {...item, tagCounts: counts}
+    // Same subject at other sizes (the library often has a 16 × 16 and a 32 × 32).
+    const key = item.name.trim().toLowerCase()
+    const siblings = items
+        .filter(i => i !== item && i.indexable && i.name.trim().toLowerCase() === key)
+        .slice(0, 6)
+        .map(i => ({id_string: i.id_string, width: i.width, height: i.height}))
+    return {...item, tagCounts: counts, siblings}
 })
