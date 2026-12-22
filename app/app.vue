@@ -18,4 +18,5 @@ useHead({
     <NuxtPage />
   </main>
   <SiteFooter />
+  <ConsentBanner />
 </template>
