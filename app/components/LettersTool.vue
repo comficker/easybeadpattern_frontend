@@ -8,7 +8,8 @@ import type {CraftId} from '~/helper/beads/crafts'
 
 // The bead letters tool: text in, a letter pattern out, for any craft.
 // Shared by /bead-letters and its translations, which pass their own labels.
-const props = withDefaults(defineProps<{ t?: LettersText; craft?: CraftId }>(), {t: () => LETTERS_EN, craft: 'kandi'})
+// Translated pages only offer fuse beads, so they turn the craft picker off.
+const props = withDefaults(defineProps<{ t?: LettersText; craft?: CraftId; craftSwitch?: boolean }>(), {t: () => LETTERS_EN, craft: 'kandi', craftSwitch: true})
 
 // What the user asked for; `letter` / `background` are those snapped to a real
 // bead of the current palette, so the picker and the pattern always agree.
@@ -73,7 +74,7 @@ watch([text, () => ({...wish}), spacing, padding], () => {
 </script>
 
 <template>
-  <PatternWorkbench :source="source" :initial-craft="craft" craft-switch :title="text.replace(/\s+/g, ' ').trim() || t.fallbackTitle" @palette="onPalette">
+  <PatternWorkbench :source="source" :initial-craft="craft" :craft-switch="craftSwitch" :title="text.replace(/\s+/g, ' ').trim() || t.fallbackTitle" @palette="onPalette">
         <template #controls="{brand: b}">
           <div class="field letters-text">
             <label for="lt">{{ t.text }} <output>{{ t.count(letters) }}</output></label>

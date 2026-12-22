@@ -254,7 +254,7 @@ export const PAGES: Record<Locale, LocalePage[]> = {
             metaDescription: 'Fertige Bügelperlen-Vorlagen zum Ausdrucken, in echten Perler-, Hama- oder Artkal-Farben, mit Perlenzahl je Farbe und einer Seite je Stiftplatte. Kostenlos.'},
         {slug: 'buegelperlen-buchstaben', en: '/bead-letters', kind: 'letters', letters: DE_LETTERS,
             h1: 'Bügelperlen Buchstaben',
-            intro: 'Tippe einen Namen oder ein Wort und erhalte es als Bügelperlen-Vorlage, 7 Perlen hoch, mit Perlenzahl je Farbe. Klappt auch für Kandi, Webrahmen und Freundschaftsbänder.',
+            intro: 'Tippe einen Namen oder ein Wort und erhalte es als Bügelperlen-Vorlage, 7 Perlen hoch, mit Perlenzahl je Farbe.',
             metaTitle: 'Bügelperlen Buchstaben: Namen als Vorlage',
             metaDescription: 'Tippe einen Namen oder ein Wort und erhalte eine Bügelperlen-Vorlage mit Buchstaben, 7 Perlen hoch, in echten Hama- oder Perler-Farben. Kostenlos, zum Drucken.',
             faq: [
@@ -288,7 +288,7 @@ export const PAGES: Record<Locale, LocalePage[]> = {
             metaDescription: '印刷してすぐ使える無料のアイロンビーズ図案。パーラービーズやハマの実際の色に置き換えられ、色ごとの必要数とプレートごとのページが付きます。'},
         {slug: 'aironbiizu-moji', en: '/bead-letters', kind: 'letters', letters: JA_LETTERS,
             h1: 'アイロンビーズの文字図案',
-            intro: '名前や言葉をローマ字で入力すると、高さ 7 ビーズの文字図案になります。色ごとの必要数付き。カンディやビーズ織りにも使えます。',
+            intro: '名前や言葉をローマ字で入力すると、高さ 7 ビーズの文字図案になります。色ごとの必要数付き。',
             metaTitle: 'アイロンビーズ 文字図案メーカー',
             metaDescription: '名前や言葉をローマ字で入力すると、アイロンビーズの文字図案に。高さ 7 ビーズ、パーラービーズやハマの実際の色で、色ごとの必要数付き。無料。',
             faq: [
@@ -341,7 +341,7 @@ export const PAGES: Record<Locale, LocalePage[]> = {
             metaDescription: 'Modèles de perles à repasser prêts à imprimer, dans les vraies couleurs Hama, Perler ou Artkal, avec le nombre de perles par couleur et une page par plaque.'},
         {slug: 'lettres-perles-a-repasser', en: '/bead-letters', kind: 'letters', letters: FR_LETTERS,
             h1: 'Lettres en perles à repasser',
-            intro: 'Tapez un prénom ou un mot et obtenez-le en modèle de perles à repasser, haut de 7 perles, avec le nombre de perles par couleur. Marche aussi pour le kandi, le métier à tisser et les bracelets brésiliens.',
+            intro: 'Tapez un prénom ou un mot et obtenez-le en modèle de perles à repasser, haut de 7 perles, avec le nombre de perles par couleur.',
             metaTitle: 'Lettres en perles à repasser : prénoms et mots',
             metaDescription: 'Tapez un prénom ou un mot et obtenez un modèle de lettres en perles à repasser, haut de 7 perles, aux vraies couleurs Hama ou Perler. Gratuit, à imprimer.',
             faq: [

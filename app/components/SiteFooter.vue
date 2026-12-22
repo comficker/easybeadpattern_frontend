@@ -7,6 +7,7 @@ import {LOCALES, LOCALE_CODES, englishParts, isLocale} from '~/helper/i18n/local
 import {PAGES, localePath} from '~/helper/i18n/pages'
 import {GUIDES} from '~/helper/guides'
 import {CONSENT_TEXT} from '~/helper/consent-text'
+import {BENCH} from '~/helper/i18n/bench'
 
 // On a translated page the footer is in that language. The tools themselves
 // are English, so it names them in this language and the line under the
@@ -34,6 +35,7 @@ const homeHref = computed(() => localeHref(p => p.kind === 'maker' && !p.brand, 
 const galleryHref = computed(() => localeHref(p => p.kind === 'gallery', '/patterns'))
 const consentOpen = useState('consent-open', () => false)
 const consentText = computed(() => CONSENT_TEXT[locale.value ?? 'en'])
+const legal = computed(() => BENCH[locale.value ?? 'en'].footer)
 const brandHref = (id: BrandId) => localeHref(p => p.brand === id, `/${getBrand(id).slug}`)
 </script>
 
@@ -118,14 +120,14 @@ const brandHref = (id: BrandId) => localeHref(p => p.brand === id, `/${getBrand(
         </ul>
       </nav>
 
-      <nav class="footer-legal" aria-label="Legal">
-        <NuxtLink to="/privacy">Privacy</NuxtLink>
-        <NuxtLink to="/terms">Terms</NuxtLink>
-        <NuxtLink to="/dmca">DMCA</NuxtLink>
+      <nav class="footer-legal" :aria-label="ui ? legal.terms : 'Legal'">
+        <NuxtLink to="/privacy">{{ legal.privacy }}</NuxtLink>
+        <NuxtLink to="/terms">{{ legal.terms }}</NuxtLink>
+        <NuxtLink to="/dmca">{{ legal.dmca }}</NuxtLink>
         <button type="button" class="link-btn" @click="consentOpen = true">{{ consentText.settings }}</button>
       </nav>
 
-      <p class="credit">Bead colours from <a href="https://github.com/maxcleme/beadcolors">beadcolors</a> (MIT). DMC floss numbers from our own reference table. Perler, Hama, Artkal, Nabbi, MARD, DMC, Miyuki and Toho are trademarks of their owners; this site is not affiliated with them.</p>
+      <p class="credit">{{ legal.creditBefore }} <a href="https://github.com/maxcleme/beadcolors">beadcolors</a> {{ legal.creditAfter }}</p>
     </div>
   </footer>
 </template>

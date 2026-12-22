@@ -218,7 +218,7 @@ defineExpose({zoomTo})
     <canvas
       ref="canvas"
       role="img"
-      :aria-label="`Bead pattern, ${grid.width} by ${grid.height} beads`"
+      :aria-label="useBench().canvasAria(grid.width, grid.height)"
       @pointerdown="onDown"
       @pointermove="onMove"
       @pointerup="onUp"

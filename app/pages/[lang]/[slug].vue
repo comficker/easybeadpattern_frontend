@@ -2,6 +2,7 @@
 import {getBrand} from '~/helper/beads/brands'
 import {LOCALES, isLocale} from '~/helper/i18n/locales'
 import {alternatesFor, localePath, pageIn} from '~/helper/i18n/pages'
+import {BENCH, BENCH_KEY} from '~/helper/i18n/bench'
 
 const route = useRoute()
 const lang = String(route.params.lang)
@@ -11,6 +12,8 @@ if (!isLocale(lang) || !page) throw createError({statusCode: 404, statusMessage:
 const locale = lang
 const meta = LOCALES[locale]
 const ui = meta.ui
+// The workbench and its dialogs speak this page's language.
+provide(BENCH_KEY, BENCH[locale])
 
 // The gallery shares the English catalogue; only the chrome is translated.
 const pageNum = computed(() => Math.max(1, Number(route.query.page) || 1))
@@ -84,7 +87,7 @@ const PAGES_HOME = (l: keyof typeof PAGES) => PAGES[l][0]!
       </div>
     </section>
     <div class="wrap">
-      <LettersTool :t="page.letters" craft="fuse" />
+      <LettersTool :t="page.letters" craft="fuse" :craft-switch="false" />
     </div>
     <LocaleSections :locale="locale" :page="page" />
   </div>

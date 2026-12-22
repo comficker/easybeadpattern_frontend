@@ -3,6 +3,7 @@ import {BOARD, getBrand, isPaletteId, type Brand, type PaletteId} from '~/helper
 import {CRAFTS, CRAFT_IDS, cellAspect, isCraftId, unitOf, units, type CraftId} from '~/helper/beads/crafts'
 import type {Tool, ViewMode} from '~/helper/beads/draw'
 import {sizeLine} from '~/helper/beads/info'
+import {BENCH, bare} from '~/helper/i18n/bench'
 import {applyEdits, applySwaps, countBeads, matchToBeads, type Edits, type SourceGrid} from '~/helper/beads/pattern'
 
 const props = defineProps<{
@@ -19,6 +20,7 @@ const props = defineProps<{
     initialTool?: Tool
 }>()
 const emit = defineEmits<{ palette: [brand: Brand] }>()
+const t = useBench()
 
 const isImage = computed(() => !props.source)
 const craftId = ref<CraftId>(props.initialCraft ?? 'fuse')
@@ -55,12 +57,8 @@ const edits = shallowRef<Edits>({})
 const past = shallowRef<Edits[]>([])
 const future = shallowRef<Edits[]>([])
 const paletteOpen = ref(false)
-const TOOLS: { id: Tool; icon: string; label: string; title: string }[] = [
-    {id: 'select', icon: 'select', label: 'Select', title: 'Select a colour (V)'},
-    {id: 'brush', icon: 'brush', label: 'Brush', title: 'Brush (B). Alt-click picks a colour.'},
-    {id: 'eraser', icon: 'eraser', label: 'Eraser', title: 'Eraser (E)'},
-    {id: 'fill', icon: 'fill', label: 'Fill', title: 'Fill a connected area (F)'},
-]
+const TOOLS: { id: Tool; icon: string; label: string; title: string }[] = (['select', 'brush', 'eraser', 'fill'] as const)
+    .map(id => ({id, icon: id, ...t.tools[id]}))
 const zoom = ref(1)
 const building = ref(false)
 const saving = ref(false)
@@ -78,7 +76,7 @@ const fileInput = ref<HTMLInputElement>()
 async function useFile(file: File | undefined | null) {
     if (!file) return
     if (!file.type.startsWith('image/')) {
-        error.value = 'That file is not an image. Use a JPG, PNG or WebP.'
+        error.value = t.notImage
         return
     }
     error.value = ''
@@ -86,7 +84,7 @@ async function useFile(file: File | undefined | null) {
     try {
         await setImage(await fileToDataUrl(file))
     } catch {
-        error.value = 'This image could not be read. Try another file.'
+        error.value = t.unreadable
     }
 }
 
@@ -267,14 +265,14 @@ const unit = computed(() => unitOf(brand.value, craft.value))
 const hoverLabel = computed(() => {
     const h = hover.value, g = grid.value
     if (!h || !g || h.x >= g.width || h.y >= g.height) return ''
-    const where = `Row ${h.y + 1}, column ${h.x + 1}`
+    const where = t.cell(h.y + 1, h.x + 1)
     // Read the cell from the current grid: the hovered index may belong to the
     // brand (or edit) from before the last change.
     const b = brand.value.beads[g.cells[h.y * g.width + h.x]!]
-    return b ? `${where}: ${b.code} ${b.name}` : `${where}: empty`
+    return b ? `${where}: ${b.code} ${b.name}` : `${where}: ${t.empty}`
 })
 
-const sizeLabel = computed(() => (grid.value ? sizeLine(grid.value, brand.value, craft.value) : ''))
+const sizeLabel = computed(() => (grid.value ? sizeLine(grid.value, brand.value, craft.value, t === BENCH.en ? undefined : t) : ''))
 
 
 // --- export -----------------------------------------------------------------
@@ -295,7 +293,7 @@ async function downloadPdf() {
     busy.value = true
     try {
         const {patternPdf} = await import('~/helper/beads/pdf')
-        save(patternPdf(grid.value, brand.value, craft.value, props.title || 'Bead pattern', site), `${fileBase.value}.pdf`)
+        save(patternPdf(grid.value, brand.value, craft.value, props.title || t.untitled, site), `${fileBase.value}.pdf`)
         track('download_pattern', {format: 'pdf', craft: craftId.value, brand: brandId.value})
     } finally {
         busy.value = false
@@ -316,7 +314,7 @@ async function downloadPng(transparent: boolean) {
         })
     } else {
         const {patternSheet} = await import('~/helper/beads/sheet')
-        blob = await patternSheet(grid.value, brand.value, c, props.title || 'Bead pattern', site, mode.value)
+        blob = await patternSheet(grid.value, brand.value, c, props.title || t.untitled, site, mode.value)
     }
     save(blob, `${fileBase.value}${transparent ? '-beads' : ''}.png`)
     track('download_pattern', {format: transparent ? 'png_beads' : 'png', craft: craftId.value, brand: brandId.value})
@@ -378,7 +376,7 @@ defineExpose({setImage})
         </select>
       </div>
       <div class="field">
-        <label for="bb">{{ unit === 'bead' ? 'Beads' : 'Floss' }}</label>
+        <label for="bb">{{ unit === 'bead' ? t.beads : 'Floss' }}</label>
         <select id="bb" v-model="brandId" :disabled="craft.palettes.length < 2">
           <option v-for="id in craft.palettes" :key="id" :value="id">{{ getBrand(id).line }} ({{ getBrand(id).beads.length }})</option>
         </select>
@@ -386,49 +384,49 @@ defineExpose({setImage})
 
       <template v-if="isImage">
         <div class="field">
-          <label for="bw">Width <output>{{ settings.width }} {{ units(unit, settings.width) }}</output></label>
-          <div class="seg" role="group" aria-label="Width">
-            <button v-for="s in craft.widths" :key="s.w" :aria-pressed="settings.width === s.w" @click="settings.width = s.w">{{ s.label }}</button>
+          <label for="bw">{{ t.width }} <output>{{ unit === 'bead' ? t.beadCount(settings.width) : `${settings.width} ${units(unit, settings.width)}` }}</output></label>
+          <div class="seg" role="group" :aria-label="t.width">
+            <button v-for="s in craft.widths" :key="s.w" :aria-pressed="settings.width === s.w" @click="settings.width = s.w">{{ s.label === '1 board' ? t.oneBoard : s.label }}</button>
           </div>
           <input id="bw" v-model.number="settings.width" type="range" min="4" :max="craft.maxWidth" step="1">
         </div>
       </template>
 
       <div v-if="isImage || sourceColors > 2" class="field">
-        <label for="bc">Colours <output>up to {{ settings.maxColors }}</output></label>
+        <label for="bc">{{ t.colours }} <output>{{ t.upTo(settings.maxColors) }}</output></label>
         <input id="bc" v-model.number="settings.maxColors" type="range" min="2" :max="isImage ? 60 : sourceColors" step="1">
       </div>
 
-      <label v-if="isImage" class="check"><input v-model="settings.dither" type="checkbox"> Blend colours (dithering)</label>
-      <label v-if="isImage" class="check"><input v-model="settings.removeBg" type="checkbox"> Remove background</label>
+      <label v-if="isImage" class="check"><input v-model="settings.dither" type="checkbox"> {{ t.dither }}</label>
+      <label v-if="isImage" class="check"><input v-model="settings.removeBg" type="checkbox"> {{ t.removeBg }}</label>
 
       <details v-if="isImage || sourceColors > 0" class="more">
-        <summary><Icon name="options" />More options<Icon name="arrow-down" class="chev" /></summary>
-        <label v-if="hasSpecial" class="check"><input v-model="settings.special" type="checkbox"> Allow clear, glitter and neon beads</label>
-        <label class="check"><input v-model="settings.mine" type="checkbox" :disabled="!myColours.size"> Only colours I have ({{ myColours.size }})</label>
-        <button class="btn btn-small" @click="inventoryOpen = true"><Icon name="swatch" />{{ myColours.size ? 'Edit my colours' : 'Pick my colours' }}</button>
+        <summary><Icon name="options" />{{ t.more }}<Icon name="arrow-down" class="chev" /></summary>
+        <label v-if="hasSpecial" class="check"><input v-model="settings.special" type="checkbox"> {{ t.special }}</label>
+        <label class="check"><input v-model="settings.mine" type="checkbox" :disabled="!myColours.size"> {{ t.onlyMine(myColours.size) }}</label>
+        <button class="btn btn-small" @click="inventoryOpen = true"><Icon name="swatch" />{{ myColours.size ? t.editMine : t.pickMine }}</button>
         <template v-if="isImage">
         <div class="field">
-          <label for="ab">Brightness <output>{{ settings.brightness }}</output></label>
+          <label for="ab">{{ t.brightness }} <output>{{ settings.brightness }}</output></label>
           <input id="ab" v-model.number="settings.brightness" type="range" min="-100" max="100">
         </div>
         <div class="field">
-          <label for="ac">Contrast <output>{{ settings.contrast }}</output></label>
+          <label for="ac">{{ t.contrast }} <output>{{ settings.contrast }}</output></label>
           <input id="ac" v-model.number="settings.contrast" type="range" min="-100" max="100">
         </div>
         <div class="field">
-          <label for="as">Saturation <output>{{ settings.saturation }}</output></label>
+          <label for="as">{{ t.saturation }} <output>{{ settings.saturation }}</output></label>
           <input id="as" v-model.number="settings.saturation" type="range" min="-100" max="100">
         </div>
-        <button class="btn btn-small" @click="Object.assign(settings, {brightness: 0, contrast: 0, saturation: 0})"><Icon name="refresh" />Reset image</button>
+        <button class="btn btn-small" @click="Object.assign(settings, {brightness: 0, contrast: 0, saturation: 0})"><Icon name="refresh" />{{ t.resetImage }}</button>
         </template>
       </details>
     </div>
 
     <!-- Pegboard -->
     <div class="bench-stage">
-      <div v-if="grid" class="stage-tools" role="toolbar" aria-label="Edit tools">
-        <div class="seg icons" role="group" aria-label="Tool">
+      <div v-if="grid" class="stage-tools" role="toolbar" :aria-label="t.editTools">
+        <div class="seg icons" role="group" :aria-label="t.tool">
           <button v-for="t in TOOLS" :key="t.id" :aria-pressed="tool === t.id" :title="t.title" :aria-label="t.label" @click="useTool(t.id)">
             <Icon :name="t.icon" />
           </button>
@@ -436,15 +434,15 @@ defineExpose({setImage})
         <button
           class="brush-color"
           :aria-expanded="paletteOpen"
-          :title="brushBead ? `Brush colour: ${brushBead.code} ${brushBead.name}` : 'Choose a brush colour'"
+          :title="brushBead ? t.brushColour(`${brushBead.code} ${brushBead.name}`) : t.chooseBrush"
           @click="paletteOpen = !paletteOpen"
         >
           <span class="bead-dot" :style="{background: brushHex || 'transparent'}" />
-          <span class="brush-name">{{ brushBead ? brushBead.code : 'Colour' }}</span>
+          <span class="brush-name">{{ brushBead ? brushBead.code : t.colour }}</span>
         </button>
         <span class="spacer" />
-        <button class="btn btn-small btn-icon" :disabled="!past.length" title="Undo (Ctrl+Z)" aria-label="Undo" @click="undo"><Icon name="undo" /></button>
-        <button class="btn btn-small btn-icon" :disabled="!future.length" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" @click="redo"><Icon name="redo" /></button>
+        <button class="btn btn-small btn-icon" :disabled="!past.length" :title="t.undo" :aria-label="bare(t.undo)" @click="undo"><Icon name="undo" /></button>
+        <button class="btn btn-small btn-icon" :disabled="!future.length" :title="t.redo" :aria-label="bare(t.redo)" @click="redo"><Icon name="redo" /></button>
         <div v-if="paletteOpen" class="brush-palette">
           <div class="swatches">
             <button
@@ -452,7 +450,7 @@ defineExpose({setImage})
               :key="b.code"
               :style="{background: b.hex}"
               :title="`${b.code} ${b.name}`"
-              :aria-label="`Paint with ${b.code} ${b.name}`"
+              :aria-label="t.paintWith(`${b.code} ${b.name}`)"
               :aria-pressed="b.hex === brushHex"
               @click="pickBrush(i)"
             />
@@ -494,32 +492,32 @@ defineExpose({setImage})
           >
             <div class="drop-card">
               <Icon name="upload" />
-              <h2 class="panel-title">Drop an image here</h2>
-              <p>Or click to choose one, or paste from the clipboard. JPG, PNG or WebP. Your image stays in your browser.</p>
-              <span class="btn btn-primary"><Icon name="image" />Choose image</span>
+              <h2 class="panel-title">{{ t.dropTitle }}</h2>
+              <p>{{ t.dropText }}</p>
+              <span class="btn btn-primary"><Icon name="image" />{{ t.chooseImage }}</span>
               <p v-if="error" role="alert" class="error">{{ error }}</p>
             </div>
           </div>
         </ClientOnly>
-        <input ref="fileInput" class="visually-hidden" type="file" accept="image/*" aria-label="Choose an image" tabindex="-1" @change="useFile(($event.target as HTMLInputElement).files?.[0])">
+        <input ref="fileInput" class="visually-hidden" type="file" accept="image/*" :aria-label="t.chooseImageAria" tabindex="-1" @change="useFile(($event.target as HTMLInputElement).files?.[0])">
       </div>
       <div class="stage-bar">
         <template v-if="grid">
           <span class="stage-info" :title="sizeLabel">{{ hoverLabel || sizeLabel }}</span>
-          <div class="zoom" role="group" aria-label="Zoom">
-            <button class="btn btn-small btn-icon" :disabled="zoom <= 1" title="Zoom out (−)" aria-label="Zoom out" @click="zoomBy(1 / 1.5)"><Icon name="zoom-out" /></button>
+          <div class="zoom" role="group" :aria-label="t.zoom">
+            <button class="btn btn-small btn-icon" :disabled="zoom <= 1" :title="t.zoomOut" :aria-label="bare(t.zoomOut)" @click="zoomBy(1 / 1.5)"><Icon name="zoom-out" /></button>
             <output>{{ Math.round(zoom * 100) }}%</output>
-            <button class="btn btn-small btn-icon" :disabled="zoom >= 8" title="Zoom in (+)" aria-label="Zoom in" @click="zoomBy(1.5)"><Icon name="zoom-in" /></button>
-            <button class="btn btn-small btn-icon" :disabled="zoom <= 1" title="Fit to view (0)" aria-label="Fit to view" @click="zoomBy(0)"><Icon name="fit" /></button>
+            <button class="btn btn-small btn-icon" :disabled="zoom >= 8" :title="t.zoomIn" :aria-label="bare(t.zoomIn)" @click="zoomBy(1.5)"><Icon name="zoom-in" /></button>
+            <button class="btn btn-small btn-icon" :disabled="zoom <= 1" :title="t.fit" :aria-label="bare(t.fit)" @click="zoomBy(0)"><Icon name="fit" /></button>
           </div>
           <span class="tool-sep" />
-          <div class="seg icons" role="group" aria-label="View">
-            <button :aria-pressed="mode === 'beads'" title="Show beads" aria-label="Show beads" @click="mode = 'beads'"><Icon name="bead" /></button>
-            <button :aria-pressed="mode === 'flat'" title="Show flat colours" aria-label="Show flat colours" @click="mode = 'flat'"><Icon name="flat" /></button>
+          <div class="seg icons" role="group" :aria-label="t.view">
+            <button :aria-pressed="mode === 'beads'" :title="t.showBeads" :aria-label="t.showBeads" @click="mode = 'beads'"><Icon name="bead" /></button>
+            <button :aria-pressed="mode === 'flat'" :title="t.showFlat" :aria-label="t.showFlat" @click="mode = 'flat'"><Icon name="flat" /></button>
           </div>
-          <button v-if="isImage" class="btn btn-small btn-icon" title="Use another image" aria-label="Use another image" @click="fileInput?.click()"><Icon name="upload" /></button>
+          <button v-if="isImage" class="btn btn-small btn-icon" :title="t.anotherImage" :aria-label="t.anotherImage" @click="fileInput?.click()"><Icon name="upload" /></button>
         </template>
-        <span v-else-if="craft.boards">Patterns are split into {{ BOARD }} × {{ BOARD }} pegboards.</span>
+        <span v-else-if="craft.boards">{{ t.split(BOARD) }}</span>
         <span v-else>{{ craft.name }}: the chart and a row-by-row list come in the PDF.</span>
       </div>
     </div>
@@ -528,17 +526,17 @@ defineExpose({setImage})
     <div class="bench-side list-side">
       <BeadList v-model:focus="focus" :counts="counts" :beads="brand.beads" :brand-name="brand.name" :unit="unit" @swap="swap" />
       <div class="export">
-        <button class="btn btn-primary" :disabled="!grid || busy" @click="downloadPdf"><Icon name="pdf" />Download PDF pattern</button>
-        <button class="btn btn-small" :disabled="!grid" title="Save to your account" @click="saving = true"><Icon name="save" />Save</button>
-        <button class="btn btn-small" :disabled="!grid" title="Track beads as you place them" @click="building = true"><Icon name="play" />Build</button>
-        <button class="btn btn-small" :disabled="!grid" title="Pattern sheet with the colour list" @click="downloadPng(false)"><Icon name="image" />PNG</button>
-        <button class="btn btn-small" :disabled="!grid" title="Beads only, transparent background" @click="downloadPng(true)"><Icon name="image-clear" />No board</button>
+        <button class="btn btn-primary" :disabled="!grid || busy" @click="downloadPdf"><Icon name="pdf" />{{ t.pdf }}</button>
+        <button class="btn btn-small" :disabled="!grid" :title="t.saveTitle" @click="saving = true"><Icon name="save" />{{ t.save }}</button>
+        <button class="btn btn-small" :disabled="!grid" :title="t.buildTitle" @click="building = true"><Icon name="play" />{{ t.build }}</button>
+        <button class="btn btn-small" :disabled="!grid" :title="t.pngTitle" @click="downloadPng(false)"><Icon name="image" />{{ t.png }}</button>
+        <button class="btn btn-small" :disabled="!grid" :title="t.noBoardTitle" @click="downloadPng(true)"><Icon name="image-clear" />{{ t.noBoard }}</button>
       </div>
     </div>
     <ClientOnly>
       <InventoryDialog v-model:open="inventoryOpen" :palette="brandId" />
       <SaveDialog v-if="grid" v-model:open="saving" :grid="grid" :brand="brand" :craft="craft" :title="title || 'My bead pattern'" :save-key="storageKey" />
     </ClientOnly>
-    <BuildMode v-if="building && grid" :grid="grid" :brand="brand" :craft="craft" :title="title || 'Bead pattern'" @close="building = false" />
+    <BuildMode v-if="building && grid" :grid="grid" :brand="brand" :craft="craft" :title="title || t.untitled" @close="building = false" />
   </div>
 </template>

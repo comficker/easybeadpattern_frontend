@@ -6,6 +6,7 @@ import type {Brand} from '~/helper/beads/brands'
 const props = defineProps<{ label: string; brand: Brand; allowNone?: boolean }>()
 const model = defineModel<string | null>({required: true})
 const open = ref(false)
+const t = useBench()
 const root = ref<HTMLElement>()
 const bead = computed(() => (model.value ? props.brand.beads.find(b => b.hex === model.value) : null))
 
@@ -27,13 +28,13 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDoc))
       <span v-else class="gap-dot" />
       <span class="bead-pick-text">
         <span class="bead-pick-label">{{ label }}</span>
-        <span class="bead-pick-name">{{ model ? (bead ? `${bead.code} ${bead.name}` : 'Custom') : 'None' }}</span>
+        <span class="bead-pick-name">{{ model ? (bead ? `${bead.code} ${bead.name}` : t.pick.custom) : t.pick.none }}</span>
       </span>
       <Icon name="arrow-down" class="chev" />
     </button>
-    <div v-if="open" class="bead-pick-pop" role="dialog" :aria-label="`${label} colour`">
+    <div v-if="open" class="bead-pick-pop" role="dialog" :aria-label="t.pick.aria(label)">
       <div class="swatches">
-        <button v-if="allowNone" type="button" class="swatch-none" :aria-pressed="!model" aria-label="No beads" title="None" @click="pick(null)" />
+        <button v-if="allowNone" type="button" class="swatch-none" :aria-pressed="!model" :aria-label="t.pick.noBeads" :title="t.pick.none" @click="pick(null)" />
         <button
           v-for="b in brand.beads" :key="b.code" type="button"
           :style="{background: b.hex}" :title="`${b.code} ${b.name}`" :aria-label="`${b.code} ${b.name}`"

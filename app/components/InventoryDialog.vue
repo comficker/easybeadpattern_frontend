@@ -4,6 +4,7 @@ import {getBrand, type PaletteId} from '~/helper/beads/brands'
 const props = defineProps<{ palette: PaletteId }>()
 const open = defineModel<boolean>('open', {default: false})
 const dlg = ref<HTMLDialogElement>()
+const t = useBench()
 const brand = computed(() => getBrand(props.palette))
 const {owned, codes, set, toggle} = useInventory(computed(() => props.palette))
 
@@ -14,13 +15,13 @@ watch(open, v => {
 </script>
 
 <template>
-  <dialog ref="dlg" class="dialog" :aria-label="`My ${brand.name} colours`" @close="open = false">
+  <dialog ref="dlg" class="dialog" :aria-label="t.inventory.title(brand.name)" @close="open = false">
     <header class="dialog-head">
       <div>
-        <h2>My {{ brand.name }} colours</h2>
-        <p class="muted small">{{ codes.length }} of {{ brand.beads.length }} picked. Patterns can then use only these.</p>
+        <h2>{{ t.inventory.title(brand.name) }}</h2>
+        <p class="muted small">{{ t.inventory.picked(codes.length, brand.beads.length) }}</p>
       </div>
-      <button class="btn btn-small btn-icon" aria-label="Close" title="Close" @click="open = false"><Icon name="close" /></button>
+      <button class="btn btn-small btn-icon" :aria-label="t.inventory.close" :title="t.inventory.close" @click="open = false"><Icon name="close" /></button>
     </header>
     <div class="inv-grid">
       <button
@@ -37,10 +38,10 @@ watch(open, v => {
       </button>
     </div>
     <footer class="dialog-foot">
-      <button class="btn btn-small" @click="set(brand.beads.map(b => b.code))">Select all</button>
-      <button class="btn btn-small" @click="set([])">Clear</button>
+      <button class="btn btn-small" @click="set(brand.beads.map(b => b.code))">{{ t.inventory.selectAll }}</button>
+      <button class="btn btn-small" @click="set([])">{{ t.inventory.clear }}</button>
       <span class="spacer" />
-      <button class="btn btn-primary" @click="open = false">Done</button>
+      <button class="btn btn-primary" @click="open = false">{{ t.inventory.done }}</button>
     </footer>
   </dialog>
 </template>

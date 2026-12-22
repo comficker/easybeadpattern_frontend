@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {BENCH} from '~/helper/i18n/bench'
 import {LOCALES, isLocale} from '~/helper/i18n/locales'
 import {PAGES, localePath} from '~/helper/i18n/pages'
 const {user, signInUrl} = useAuth()
@@ -17,6 +18,7 @@ const localeOf = computed(() => {
     const seg = route.path.split('/')[1]
     return isLocale(seg) ? seg : null
 })
+const signInLabel = computed(() => BENCH[localeOf.value ?? 'en'].signIn)
 const LINKS = computed(() => {
     const l = localeOf.value
     if (!l) return EN
@@ -24,13 +26,16 @@ const LINKS = computed(() => {
     const pages = PAGES[l]
     const home = pages[0]!
     const gallery = pages.find(p => p.kind === 'gallery') ?? home
+    // Letters and colour charts lead to this language's page where it has one.
+    const letters = pages.find(p => p.kind === 'letters')
+    const chart = pages.find(p => p.kind === 'chart')
     return [
         {to: localePath(l, home), label: ui.nav.home, icon: 'bead'},
         {to: '/designer', label: ui.nav.designer, icon: 'edit'},
         {to: '/beadwork', label: ui.nav.beadwork, icon: 'beadwork'},
-        {to: '/bead-letters', label: ui.nav.letters, icon: 'text'},
+        {to: letters ? localePath(l, letters) : '/bead-letters', label: ui.nav.letters, icon: 'text'},
         {to: localePath(l, gallery), label: ui.nav.patterns, icon: 'patterns'},
-        {to: '/colors', label: ui.nav.colors, icon: 'palette'},
+        {to: chart ? localePath(l, chart) : '/colors', label: ui.nav.colors, icon: 'palette'},
     ]
 })
 </script>
@@ -47,7 +52,7 @@ const LINKS = computed(() => {
       </nav>
       <ClientOnly>
         <NuxtLink v-if="user" to="/my-patterns" class="account" :title="`My patterns (${user.username})`" aria-label="My patterns"><Icon name="user" /></NuxtLink>
-        <a v-else :href="signInUrl(route.fullPath)" class="account" title="Sign in" aria-label="Sign in"><Icon name="login" /></a>
+        <a v-else :href="signInUrl(route.fullPath)" class="account" :title="signInLabel" :aria-label="signInLabel"><Icon name="login" /></a>
       </ClientOnly>
     </div>
   </header>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {bare} from '~/helper/i18n/bench'
 // Full-screen helper for building a pattern: tap beads as you place them,
 // work one board (fuse beads) or one row (beadwork) at a time. Progress stays
 // in this browser, keyed by the pattern.
@@ -9,6 +10,7 @@ import {decodeDone, encodeDone, patternKey} from '~/helper/beads/progress'
 
 const props = defineProps<{ grid: BeadGrid; brand: Brand; craft: Craft; title: string }>()
 const emit = defineEmits<{ close: [] }>()
+const bt = useBench().buildMode
 
 const key = computed(() => patternKey(props.grid, props.brand.id, props.craft.id))
 const n = computed(() => props.grid.width * props.grid.height)
@@ -104,13 +106,13 @@ function markSection(value: boolean) {
     if (value && section.value < sectionCount.value - 1) section.value++
 }
 function reset() {
-    if (confirm('Clear all progress on this pattern?')) setDone([...Array(n.value).keys()], false)
+    if (confirm(bt.confirm)) setDone([...Array(n.value).keys()], false)
 }
 
 const sectionName = computed(() => {
     if (byRow.value) return rows.value[section.value]?.label ?? ''
     const c = section.value % boards.value.cols, r = Math.floor(section.value / boards.value.cols)
-    return sectionCount.value > 1 ? `Board ${boardLabel(r, c)}` : 'Board'
+    return sectionCount.value > 1 ? bt.boardN(boardLabel(r, c)) : bt.board
 })
 const rowRuns = computed(() => {
     const r = byRow.value ? rows.value[section.value] : null
@@ -158,15 +160,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="build" role="dialog" aria-modal="true" :aria-label="`Build ${title}`">
+  <div class="build" role="dialog" aria-modal="true" :aria-label="bt.aria(title)">
     <header class="build-head">
-      <button class="btn btn-small btn-icon" title="Close (Esc)" aria-label="Close build mode" @click="emit('close')"><Icon name="close" /></button>
+      <button class="btn btn-small btn-icon" :title="bt.close" :aria-label="bt.closeAria" @click="emit('close')"><Icon name="close" /></button>
       <div class="build-title">
         <strong>{{ title }}</strong>
-        <span class="muted small">{{ placed }} of {{ total }} placed, {{ total ? Math.round(placed / total * 100) : 0 }}%</span>
+        <span class="muted small">{{ bt.placed(placed, total, total ? Math.round(placed / total * 100) : 0) }}</span>
       </div>
       <div class="build-progress" aria-hidden="true"><i :style="{width: `${total ? placed / total * 100 : 0}%`}" /></div>
-      <button class="btn btn-small" title="Clear all progress" @click="reset"><Icon name="refresh" />Reset</button>
+      <button class="btn btn-small" :title="bt.resetTitle" @click="reset"><Icon name="refresh" />{{ bt.reset }}</button>
     </header>
 
     <div class="build-body">
@@ -190,40 +192,40 @@ onBeforeUnmount(() => {
 
       <aside class="build-side">
         <div class="build-nav">
-          <button class="btn btn-small btn-icon" :disabled="section === 0" aria-label="Previous" title="Previous (←)" @click="section--"><Icon name="arrow-left" /></button>
+          <button class="btn btn-small btn-icon" :disabled="section === 0" :aria-label="bare(bt.prev)" :title="bt.prev" @click="section--"><Icon name="arrow-left" /></button>
           <div class="build-section">
             <strong>{{ sectionName }}</strong>
-            <span class="muted small">{{ sectionLeft }} left</span>
+            <span class="muted small">{{ bt.left(sectionLeft) }}</span>
           </div>
-          <button class="btn btn-small btn-icon" :disabled="section >= sectionCount - 1" aria-label="Next" title="Next (→)" @click="section++"><Icon name="arrow-right" /></button>
+          <button class="btn btn-small btn-icon" :disabled="section >= sectionCount - 1" :aria-label="bare(bt.next)" :title="bt.next" @click="section++"><Icon name="arrow-right" /></button>
         </div>
 
-        <ol v-if="byRow" class="build-runs" aria-label="Beads in this row, in order">
+        <ol v-if="byRow" class="build-runs" :aria-label="bt.rowRuns">
           <li v-for="(r, i) in rowRuns" :key="i">
             <span v-if="r.bead" class="bead-dot" :style="{background: r.bead.hex}" />
             <span v-else class="gap-dot" />
-            <span>{{ r.count }} × {{ r.bead ? r.bead.code : 'skip' }}</span>
+            <span>{{ r.count }} × {{ r.bead ? r.bead.code : bt.skip }}</span>
             <span v-if="r.bead" class="muted small">{{ r.bead.name }}</span>
           </li>
         </ol>
 
-        <ul class="build-colours" aria-label="Colours here">
+        <ul class="build-colours" :aria-label="bt.coloursHere">
           <li v-for="c in sectionCounts" :key="c.index">
             <button class="bead-row" :aria-pressed="focus === c.index" @click="focus = focus === c.index ? null : c.index">
               <span class="bead-dot" :style="{background: brand.beads[c.index]!.hex}" />
               <span><span class="code">{{ brand.beads[c.index]!.code }}</span><span class="name">{{ brand.beads[c.index]!.name }}</span></span>
-              <span class="count" :class="{finished: !c.left}">{{ c.left ? `${c.left} left` : 'done' }}</span>
+              <span class="count" :class="{finished: !c.left}">{{ c.left ? bt.left(c.left) : bt.done }}</span>
             </button>
             <button v-if="focus === c.index" class="btn btn-small" @click="markColour(c.index, !!c.left)">
-              <Icon :name="c.left ? 'tick' : 'undo'" />{{ c.left ? 'Mark this colour placed' : 'Unmark this colour' }}
+              <Icon :name="c.left ? 'tick' : 'undo'" />{{ c.left ? bt.markColour : bt.unmarkColour }}
             </button>
           </li>
         </ul>
 
         <button class="btn btn-primary" @click="markSection(sectionLeft > 0)">
-          <Icon :name="sectionLeft ? 'tick' : 'undo'" />{{ sectionLeft ? `${byRow ? 'Row' : 'Board'} done` : `Unmark ${byRow ? 'row' : 'board'}` }}
+          <Icon :name="sectionLeft ? 'tick' : 'undo'" />{{ sectionLeft ? (byRow ? bt.rowDone : bt.boardDone) : (byRow ? bt.unmarkRow : bt.unmarkBoard) }}
         </button>
-        <p class="muted small">Tap a bead to mark it placed. Pick a colour to see only its beads.</p>
+        <p class="muted small">{{ bt.hint }}</p>
       </aside>
     </div>
   </div>

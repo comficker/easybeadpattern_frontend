@@ -12,6 +12,8 @@ const open = defineModel<boolean>('open', {default: false})
 const dlg = ref<HTMLDialogElement>()
 const {user, request, signInUrl} = useAuth()
 const route = useRoute()
+const t = useBench()
+const sv = t.saveDialog
 
 const name = ref(props.title)
 const desc = ref('')
@@ -41,7 +43,7 @@ watch(open, v => {
 })
 
 async function save() {
-    if (!name.value.trim()) { error.value = 'Give the pattern a name.'; return }
+    if (!name.value.trim()) { error.value = sv.errName; return }
     busy.value = true
     error.value = ''
     const body = {
@@ -73,58 +75,54 @@ async function save() {
         }
         result.value = {id_string: art.id_string, status: art.status}
     } catch (e: any) {
-        error.value = e?.statusCode === 401 ? 'Your session ended. Sign in again.' : 'Saving failed. Try again in a moment.'
+        error.value = e?.statusCode === 401 ? sv.errSession : sv.errFailed
     } finally {
         busy.value = false
     }
 }
 
-const statusText: Record<string, string> = {
-    draft: 'Saved to your patterns. Only you can see it.',
-    pending: 'Saved and sent for review. It appears in the library once approved.',
-    public: 'Saved and published in the library.',
-}
+const statusText: Record<string, string> = sv.status
 </script>
 
 <template>
-  <dialog ref="dlg" class="dialog dialog-narrow" aria-label="Save pattern" @close="open = false">
+  <dialog ref="dlg" class="dialog dialog-narrow" :aria-label="sv.title" @close="open = false">
     <header class="dialog-head">
-      <h2>Save pattern</h2>
-      <button class="btn btn-small btn-icon" aria-label="Close" title="Close" @click="open = false"><Icon name="close" /></button>
+      <h2>{{ sv.title }}</h2>
+      <button class="btn btn-small btn-icon" :aria-label="t.inventory.close" :title="t.inventory.close" @click="open = false"><Icon name="close" /></button>
     </header>
 
     <div v-if="!user" class="dialog-body">
-      <p>Sign in to keep your patterns in your account, open them on any device and share them in the library.</p>
-      <p class="muted small">Your work here is kept in this browser while you sign in.</p>
-      <a :href="signInUrl(route.fullPath)" class="btn btn-primary"><Icon name="login" />Sign in with Google</a>
+      <p>{{ sv.signIn }}</p>
+      <p class="muted small">{{ sv.keptHere }}</p>
+      <a :href="signInUrl(route.fullPath)" class="btn btn-primary"><Icon name="login" />{{ sv.google }}</a>
     </div>
 
     <div v-else-if="result" class="dialog-body">
-      <p><Icon name="tick" class="ok-ic" /> {{ statusText[result.status] || 'Saved.' }}</p>
+      <p><Icon name="tick" class="ok-ic" /> {{ statusText[result.status] || sv.saved }}</p>
       <div class="dialog-actions">
-        <NuxtLink to="/my-patterns" class="btn btn-primary" @click="open = false"><Icon name="user" />My patterns</NuxtLink>
-        <button class="btn" @click="open = false">Keep editing</button>
+        <NuxtLink to="/my-patterns" class="btn btn-primary" @click="open = false"><Icon name="user" />{{ sv.myPatterns }}</NuxtLink>
+        <button class="btn" @click="open = false">{{ sv.keepEditing }}</button>
       </div>
     </div>
 
     <form v-else class="dialog-body" @submit.prevent="save">
       <div class="field">
-        <label for="sv-name">Name</label>
+        <label for="sv-name">{{ sv.name }}</label>
         <input id="sv-name" v-model="name" maxlength="120" required>
       </div>
       <div class="field">
-        <label for="sv-desc">Description <output>optional</output></label>
+        <label for="sv-desc">{{ sv.description }} <output>{{ sv.optional }}</output></label>
         <textarea id="sv-desc" v-model="desc" rows="2" maxlength="500" />
       </div>
       <div class="field">
-        <label for="sv-tags">Tags <output>comma separated</output></label>
-        <input id="sv-tags" v-model="tags" placeholder="cat, cute, animal">
+        <label for="sv-tags">{{ sv.tags }} <output>{{ sv.commaSep }}</output></label>
+        <input id="sv-tags" v-model="tags" :placeholder="sv.tagsHint">
       </div>
-      <label class="check"><input v-model="share" type="checkbox"> Share in the pattern library (reviewed before it appears)</label>
+      <label class="check"><input v-model="share" type="checkbox"> {{ sv.share }}</label>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <div class="dialog-actions">
-        <button class="btn btn-primary" type="submit" :disabled="busy"><Icon name="save" />{{ busy ? 'Saving…' : 'Save' }}</button>
-        <span class="muted small">Signed in as {{ user.username }}</span>
+        <button class="btn btn-primary" type="submit" :disabled="busy"><Icon name="save" />{{ busy ? sv.saving : t.save }}</button>
+        <span class="muted small">{{ sv.signedInAs(user.username) }}</span>
       </div>
     </form>
   </dialog>

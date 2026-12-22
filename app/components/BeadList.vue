@@ -11,6 +11,7 @@ const props = defineProps<{
 }>()
 const focus = defineModel<number | null>('focus', {default: null})
 const emit = defineEmits<{ swap: [from: number, to: number] }>()
+const t = useBench()
 
 const total = computed(() => props.counts.reduce((s, c) => s + c.count, 0))
 const selected = computed(() => (focus.value != null ? props.beads[focus.value] : null))
@@ -30,10 +31,10 @@ function swapTo(to: number) {
 <template>
   <div class="field beadlist-field">
     <div class="beadlist-head">
-      <h2 class="panel-title">{{ unit === 'bead' || !unit ? 'Beads to buy' : 'Floss to buy' }}</h2>
-      <span class="beadlist-total">{{ total.toLocaleString() }} {{ units(unit ?? 'bead', total) }}, {{ counts.length }} colour{{ counts.length === 1 ? '' : 's' }}</span>
+      <h2 class="panel-title">{{ unit === 'bead' || !unit ? t.list.toBuy : 'Floss to buy' }}</h2>
+      <span class="beadlist-total">{{ unit === 'bead' || !unit ? t.list.total(total, counts.length) : `${total.toLocaleString()} ${units(unit, total)}, ${counts.length} colour${counts.length === 1 ? '' : 's'}` }}</span>
     </div>
-    <ul v-if="counts.length" class="beadlist" role="listbox" :aria-label="`${brandName} colours in this pattern`">
+    <ul v-if="counts.length" class="beadlist" role="listbox" :aria-label="t.list.aria(brandName)">
       <li
         v-for="c in counts"
         :key="c.index"
@@ -53,22 +54,22 @@ function swapTo(to: number) {
         <span class="count">{{ c.count }}</span>
       </li>
     </ul>
-    <p v-else class="muted small">Add an image to see what you need.</p>
+    <p v-else class="muted small">{{ t.list.addImage }}</p>
   </div>
 
   <div v-if="selected" class="swap-panel">
     <div class="beadlist-head">
-      <h2 class="panel-title">Swap {{ selected.code }}</h2>
-      <button class="btn btn-small" :title="`Remove all ${selectedCount}`" @click="swapTo(-1)"><Icon name="trash" />Remove {{ selectedCount }}</button>
+      <h2 class="panel-title">{{ t.list.swap(selected.code) }}</h2>
+      <button class="btn btn-small" :title="t.list.removeAll(selectedCount)" @click="swapTo(-1)"><Icon name="trash" />{{ t.list.remove(selectedCount) }}</button>
     </div>
-    <p class="muted small">Pick the {{ brandName }} colour to use instead.</p>
+    <p class="muted small">{{ t.list.pickInstead(brandName) }}</p>
     <div class="swatches">
       <button
         v-for="(b, i) in beads"
         :key="b.code"
         :style="{background: b.hex}"
         :title="`${b.code} ${b.name}`"
-        :aria-label="`Use ${b.code} ${b.name}`"
+        :aria-label="t.list.use(`${b.code} ${b.name}`)"
         @click="swapTo(i)"
       />
     </div>

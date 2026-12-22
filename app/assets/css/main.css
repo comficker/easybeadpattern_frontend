@@ -379,6 +379,9 @@ details.more > * + * { margin-top: var(--sp-3); }
 .swatches button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
 .export { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
 .export .btn-primary { grid-column: 1 / -1; }
+/* Translated labels run longer than the English ones: let the small buttons shrink. */
+.export .btn { min-width: 0; white-space: nowrap; }
+.export .btn-small { padding: 0 var(--sp-2); }
 
 /* ---- Pattern cards ---------------------------------------------------------- */
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: var(--sp-4); }
