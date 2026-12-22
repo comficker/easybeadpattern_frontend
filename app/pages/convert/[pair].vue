@@ -20,6 +20,7 @@ const shown = computed(() => {
     const s = q.value.trim().toLowerCase()
     return s ? rows.filter(r => `${r.from.code} ${r.from.name} ${r.to.code} ${r.to.name}`.toLowerCase().includes(s)) : rows
 })
+const chunks = computed(() => Array.from({length: Math.ceil(shown.value.length / 20)}, (_, i) => shown.value.slice(i * 20, i * 20 + 20)))
 
 const faq = [
     {
@@ -73,19 +74,18 @@ useSeo({
         <NuxtLink v-if="reverse" :to="`/convert/${convertSlug(reverse)}`" class="btn">{{ to.name }} to {{ from.name }}</NuxtLink>
       </div>
       <div class="fact-table-wrap">
-        <table class="fact-table fact-table-fixed">
-          <colgroup><col class="c-bead"><col class="c-bead"><col class="c-match"></colgroup>
-          <thead>
-            <tr><th scope="col">{{ from.name }}</th><th scope="col">Closest {{ to.name }}</th><th scope="col">Match</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="r in shown" :key="r.from.code">
-              <td><span class="fact-bead"><span class="bead-dot" :style="{background: r.from.hex}" /><span><strong>{{ r.from.code }}</strong> {{ label(r.from) }}</span></span></td>
-              <td><span class="fact-bead"><span class="bead-dot" :style="{background: r.to.hex}" /><span><strong>{{ r.to.code }}</strong> {{ label(r.to) }}</span></span></td>
-              <td class="muted">{{ r.q }} ({{ r.d.toFixed(1) }})</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="conv" role="table" :aria-label="title">
+          <div class="conv-row conv-head" role="row">
+            <span role="columnheader">{{ from.name }}</span><span role="columnheader">Closest {{ to.name }}</span><span role="columnheader">Match</span>
+          </div>
+          <div v-for="(chunk, i) in chunks" :key="i" class="conv-chunk" role="rowgroup">
+            <div v-for="r in chunk" :key="r.from.code" class="conv-row" role="row">
+              <span role="cell"><span class="fact-bead"><span class="bead-dot" :style="{background: r.from.hex}" /><span><strong>{{ r.from.code }}</strong> {{ label(r.from) }}</span></span></span>
+              <span role="cell"><span class="fact-bead"><span class="bead-dot" :style="{background: r.to.hex}" /><span><strong>{{ r.to.code }}</strong> {{ label(r.to) }}</span></span></span>
+              <span role="cell" class="muted">{{ r.q }} ({{ r.d.toFixed(1) }})</span>
+            </div>
+          </div>
+        </div>
       </div>
       <p v-if="!shown.length" class="muted stack-top">No {{ from.name }} colour matches “{{ q }}”.</p>
       <p class="muted small stack-top">
