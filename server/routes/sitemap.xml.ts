@@ -21,6 +21,7 @@ export default defineCachedEventHandler(async (event) => {
     paths.push('/guides', ...GUIDES.map(g => `/guides/${g.slug}`))
     paths.push(...IDEA_PAGES.map(p => `/${p.slug}`))
     paths.push('/convert', ...CONVERSIONS.map(c => `/convert/${convertSlug(c)}`))
+    paths.push('/perler-bead-pegboard', '/beadographer-alternative')
     // Listing pages below MIN_INDEX are noindex, so they stay out of the sitemap.
     for (const [level, n] of Object.entries(levels)) if (n >= MIN_INDEX) paths.push(`/patterns/level/${level}`)
     for (const s of sizes) if (s.count >= MIN_INDEX) paths.push(`/patterns/size/${s.size}`)

@@ -35,6 +35,7 @@ useSeo({
           <p>Perler, Hama, Artkal, Nabbi and MARD patterns split into 29 × 29 pegboards.</p>
         </NuxtLink>
       </div>
+      <p class="muted small stack-top">Coming from Beadographer? <NuxtLink to="/beadographer-alternative">See how the two compare</NuxtLink>.</p>
     </div>
   </section>
 </template>

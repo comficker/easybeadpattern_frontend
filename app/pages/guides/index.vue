@@ -24,6 +24,16 @@ useSeo({
           <h2>{{ g.title }}</h2>
           <p>{{ g.description }}</p>
         </NuxtLink>
+        <NuxtLink to="/perler-bead-pegboard" class="craft-item">
+          <span class="craft-ic"><Icon name="ruler" /></span>
+          <h2>Pegboard sizes</h2>
+          <p>How many 29 × 29 boards a design needs and how big it comes out, with a calculator.</p>
+        </NuxtLink>
+        <NuxtLink to="/convert" class="craft-item">
+          <span class="craft-ic"><Icon name="swap" /></span>
+          <h2>Colour conversion charts</h2>
+          <p>Every Perler, Hama, Artkal and MARD colour with the closest bead in another brand.</p>
+        </NuxtLink>
       </div>
     </div>
   </section>
