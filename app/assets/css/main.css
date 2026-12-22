@@ -344,6 +344,14 @@ details.more > * + * { margin-top: var(--sp-3); }
 .fact-table { border-collapse: collapse; font-size: var(--text-sm); min-width: 560px; }
 .fact-table th { text-align: left; font-weight: 500; color: var(--muted); padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); }
 .fact-table td { padding: var(--sp-1) var(--sp-3); border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+/* Fixed columns: an auto-sized table re-measures every column when the web
+   font arrives, and a 100-row table moving is a big layout shift. */
+.fact-table-fixed { table-layout: fixed; width: 100%; }
+.fact-table-fixed col.c-bead { width: 38%; }
+.fact-table-fixed col.c-match { width: 24%; }
+.fact-table-fixed td, .fact-table-fixed th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fact-table-fixed .fact-bead { display: flex; min-width: 0; }
+.fact-table-fixed .fact-bead > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .fact-bead { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .fact-bead .bead-dot { flex: none; }
 .swap-panel { border-top: 1px solid var(--line); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }

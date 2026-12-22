@@ -73,7 +73,8 @@ useSeo({
         <NuxtLink v-if="reverse" :to="`/convert/${convertSlug(reverse)}`" class="btn">{{ to.name }} to {{ from.name }}</NuxtLink>
       </div>
       <div class="fact-table-wrap">
-        <table class="fact-table">
+        <table class="fact-table fact-table-fixed">
+          <colgroup><col class="c-bead"><col class="c-bead"><col class="c-match"></colgroup>
           <thead>
             <tr><th scope="col">{{ from.name }}</th><th scope="col">Closest {{ to.name }}</th><th scope="col">Match</th></tr>
           </thead>
