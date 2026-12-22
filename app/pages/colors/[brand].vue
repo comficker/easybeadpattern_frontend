@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {CHART_IDS, getBrand, type PaletteId} from '~/helper/beads/brands'
 import {CONVERSIONS, convertSlug} from '~/helper/beads/convert'
+import {alternatesFor} from '~/helper/i18n/pages'
 
 const route = useRoute()
 const id = String(route.params.brand)
@@ -20,6 +21,8 @@ useSeo({
     title: `${brand.name} ${noun} colour chart with codes`,
     description: `All ${brand.beads.length} ${brand.line} colours with code, name and hex value. Mark the ones you own, then turn an image into a ${brand.name} pattern.`,
     path: `/colors/${id}`,
+    // Only charts that have a translation carry hreflang.
+    alternates: alternatesFor(`/colors/${id}`).length > 1 ? alternatesFor(`/colors/${id}`) : undefined,
     image: `/og/chart-${id}.png`,
     jsonLd: [
         {

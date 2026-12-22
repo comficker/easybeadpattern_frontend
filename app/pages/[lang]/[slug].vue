@@ -28,6 +28,12 @@ if (page.kind === 'gallery' && pageNum.value > (data.value?.num_pages ?? 1)) {
 // steps to the language's head page.
 const brand = computed(() => (page.brand ? getBrand(page.brand) : null))
 
+// Colour chart pages: the palette itself, and a way into this language's
+// maker for that brand (or its head maker).
+const chart = page.palette ? getBrand(page.palette) : null
+const chartMaker = chart ? (PAGES[locale].find(p => p.kind === 'maker' && p.brand === page.palette) ?? PAGES_HOME(locale)) : null
+const intro = page.intro.replace('{n}', String(chart?.beads.length ?? ''))
+
 const path = localePath(locale, page) + (page.kind === 'gallery' ? pageQuery(pageNum.value) : '')
 useSeo({
     title: page.metaTitle + (page.kind === 'gallery' ? pageSuffix(pageNum.value) : ''),
@@ -36,9 +42,9 @@ useSeo({
     lang: meta.hreflang,
     // Page 2 and on are their own series, not a translation pair.
     alternates: pageNum.value === 1 ? alternatesFor(page.en) : undefined,
-    image: page.brand ? `/og/brand-${page.brand}.png` : '/og/default.png',
+    image: page.brand ? `/og/brand-${page.brand}.png` : page.palette ? `/og/chart-${page.palette}.png` : page.kind === 'letters' ? '/og/letters.png' : '/og/default.png',
     jsonLd: [
-        ...(page.kind === 'maker' ? [ldTool(page.h1, page.metaDescription, path)] : []),
+        ...(page.kind === 'maker' || page.kind === 'letters' ? [ldTool(page.h1, page.metaDescription, path)] : []),
         ...(page.faq?.length ? [ldFaq(page.faq)] : []),
         ldBreadcrumbs([{name: ui.nav.home, path: localePath(locale, PAGES_HOME(locale))}, {name: page.h1}]),
     ],
@@ -69,6 +75,36 @@ const PAGES_HOME = (l: keyof typeof PAGES) => PAGES[l][0]!
       />
     </div>
     <LocaleSections :locale="locale" :page="page" :steps="!brand" />
+  </div>
+  <div v-else-if="page.kind === 'letters'">
+    <section class="hero">
+      <div class="wrap">
+        <h1>{{ page.h1 }}</h1>
+        <p>{{ page.intro }}</p>
+      </div>
+    </section>
+    <div class="wrap">
+      <LettersTool :t="page.letters" craft="fuse" />
+    </div>
+    <LocaleSections :locale="locale" :page="page" />
+  </div>
+  <div v-else-if="page.kind === 'chart' && chart">
+    <section class="section section-first">
+      <div class="wrap">
+        <h1>{{ page.h1 }}</h1>
+        <p class="listing-intro">{{ intro }}</p>
+        <div v-if="chartMaker" class="chart-cta">
+          <NuxtLink :to="localePath(locale, chartMaker)" class="btn btn-primary"><Icon name="magic" />{{ chartMaker.h1 }}</NuxtLink>
+        </div>
+        <div class="chart">
+          <div v-for="b in chart.beads" :key="b.code" class="chart-item">
+            <span class="bead-dot" :style="{background: b.hex}" />
+            <span class="chart-text" :title="`${b.code} ${b.name}`"><strong>{{ b.code }}</strong> {{ b.name !== b.code ? b.name : '' }}<small>{{ b.hex }}</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <LocaleSections :locale="locale" :page="page" />
   </div>
   <div v-else>
     <PatternListing

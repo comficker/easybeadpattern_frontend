@@ -5,15 +5,20 @@
 //
 // Each language gets three pages: the maker on its head term, one brand page,
 // and the pattern gallery. German has five because it shipped first.
-import type {BrandId} from '../beads/brands'
+import type {BrandId, PaletteId} from '../beads/brands'
+import type {LettersText} from '../letters-text'
 import type {Locale} from './locales'
 
 export interface LocalePage {
     slug: string
     // The English page this one translates, for hreflang and the language link.
     en: string
-    kind: 'maker' | 'gallery'
+    kind: 'maker' | 'gallery' | 'chart' | 'letters'
     brand?: BrandId
+    // chart: the colour chart shown. intro may hold {n}, the colour count.
+    palette?: PaletteId
+    // letters: the tool's labels in this language.
+    letters?: LettersText
     h1: string
     intro: string
     metaTitle: string
@@ -187,6 +192,34 @@ const IT_FAQ = [
     {q: 'La mia immagine viene caricata online?', a: 'No. La conversione gira nel browser e l’ultima immagine usata resta soltanto lì.'},
 ]
 
+// --- Letters and colour charts (de, fr, ja) ---------------------------------
+// The letter font has A–Z, 0–9 and a few signs; accents fold to the plain
+// letter. Japanese pages say plainly that kana and kanji are not supported.
+const DE_LETTERS: LettersText = {
+    text: 'Text', count: n => `${n} Buchstabe${n === 1 ? '' : 'n'}`, placeholder: 'Wort eingeben',
+    hint: 'Neue Zeile für eine zweite Reihe. Mit <3 wird ein Herz daraus.', leftOut: 'Weggelassen:',
+    examples: ['LIEBE', 'HALLO', 'MAMA', 'BFF', 'I <3 U', 'TEAM\nBRAUT'], examplesLabel: 'Beispiele',
+    colours: 'Farben', letters: 'Buchstaben', background: 'Hintergrund',
+    swap: 'Farben von Buchstaben und Hintergrund tauschen', spacing: 'Abstand zwischen den Buchstaben', border: 'Rand',
+    fallbackTitle: 'Bügelperlen Buchstaben',
+}
+const FR_LETTERS: LettersText = {
+    text: 'Texte', count: n => `${n} lettre${n > 1 ? 's' : ''}`, placeholder: 'Tapez un mot',
+    hint: 'Nouvelle ligne pour une deuxième rangée. Tapez <3 pour un cœur.', leftOut: 'Ignorés :',
+    examples: ['AMOUR', 'MAMAN', 'BFF', 'SALUT', 'I <3 U', 'TEAM\nMARIÉE'], examplesLabel: 'Exemples',
+    colours: 'Couleurs', letters: 'Lettres', background: 'Fond',
+    swap: 'Inverser les couleurs des lettres et du fond', spacing: 'Espace entre les lettres', border: 'Bordure',
+    fallbackTitle: 'Lettres en perles',
+}
+const JA_LETTERS: LettersText = {
+    text: '文字', count: n => `${n} 文字`, placeholder: 'ローマ字で入力',
+    hint: '改行で 2 行目になります。<3 でハート。ひらがな・カタカナ・漢字には対応していません。', leftOut: '使えない文字：',
+    examples: ['LOVE', 'HAPPY', 'MAMA', 'ARIGATO', 'I <3 U', 'NICE\nDAY'], examplesLabel: '例',
+    colours: '色', letters: '文字', background: '背景',
+    swap: '文字と背景の色を入れ替える', spacing: '文字の間隔', border: 'ふち',
+    fallbackTitle: '文字図案',
+}
+
 // Slugs are ASCII without diacritics; titles and headings keep them.
 export const PAGES: Record<Locale, LocalePage[]> = {
     de: [
@@ -219,6 +252,21 @@ export const PAGES: Record<Locale, LocalePage[]> = {
             intro: 'Fertige Vorlagen zum Öffnen und Ausdrucken. Jede lässt sich in Perler-, Hama-, Artkal- oder MARD-Farben umrechnen, mit Perlenzahl und Seite je Stiftplatte.',
             metaTitle: 'Kostenlose Bügelperlen Vorlagen',
             metaDescription: 'Fertige Bügelperlen-Vorlagen zum Ausdrucken, in echten Perler-, Hama- oder Artkal-Farben, mit Perlenzahl je Farbe und einer Seite je Stiftplatte. Kostenlos.'},
+        {slug: 'buegelperlen-buchstaben', en: '/bead-letters', kind: 'letters', letters: DE_LETTERS,
+            h1: 'Bügelperlen Buchstaben',
+            intro: 'Tippe einen Namen oder ein Wort und erhalte es als Bügelperlen-Vorlage, 7 Perlen hoch, mit Perlenzahl je Farbe. Klappt auch für Kandi, Webrahmen und Freundschaftsbänder.',
+            metaTitle: 'Bügelperlen Buchstaben: Namen als Vorlage',
+            metaDescription: 'Tippe einen Namen oder ein Wort und erhalte eine Bügelperlen-Vorlage mit Buchstaben, 7 Perlen hoch, in echten Hama- oder Perler-Farben. Kostenlos, zum Drucken.',
+            faq: [
+                {q: 'Welche Zeichen gehen?', a: 'A bis Z, 0 bis 9, Leerzeichen und ! ? . , \' : - + &. Mit <3 wird ein Herz daraus. Umlaute werden zum Grundbuchstaben, ß wird zu SS.'},
+                {q: 'Wie lang wird mein Wort?', a: 'Die meisten Buchstaben sind 5 Perlen breit, dazu kommt der Abstand. Ein Wort mit 4 Buchstaben und 1 Perle Abstand ist etwa 23 Perlen lang, plus Rand.'},
+                {q: 'Passt ein Name auf eine Stiftplatte?', a: 'Eine große Platte hat 29 × 29 Stifte. Mit 1 Perle Abstand passen etwa 4 Buchstaben mit Rand in eine Reihe, ohne Rand 5. Längere Namen bekommen eine zweite Zeile oder eine zweite Platte daneben.'},
+            ]},
+        {slug: 'hama-farben', en: '/colors/hama', kind: 'chart', palette: 'hama',
+            h1: 'Hama Bügelperlen Farbtabelle',
+            intro: 'Alle {n} Farben der Hama-Midi-Perlen mit Nummer, Name und Hex-Wert. Am Bildschirm sind die Farben nah dran, aber nicht exakt: Vergleiche vor einer großen Bestellung mit echten Perlen.',
+            metaTitle: 'Hama Farbtabelle: alle Bügelperlen Farben',
+            metaDescription: 'Alle Hama-Midi-Farben mit Nummer, Name und Hex-Wert auf einen Blick. Danach ein Foto in eine Hama-Vorlage umwandeln, mit Perlenzahl je Farbe. Kostenlos.'},
     ],
     ja: [
         {slug: 'aironbiizu-zuan', en: '/', kind: 'maker',
@@ -238,6 +286,21 @@ export const PAGES: Record<Locale, LocalePage[]> = {
             intro: 'そのまま開いて印刷できる図案集です。どれでもパーラービーズ・ハマ・アートカル・MARD の色に置き換えられ、必要数とプレートごとのページが付きます。',
             metaTitle: 'アイロンビーズ図案 無料',
             metaDescription: '印刷してすぐ使える無料のアイロンビーズ図案。パーラービーズやハマの実際の色に置き換えられ、色ごとの必要数とプレートごとのページが付きます。'},
+        {slug: 'aironbiizu-moji', en: '/bead-letters', kind: 'letters', letters: JA_LETTERS,
+            h1: 'アイロンビーズの文字図案',
+            intro: '名前や言葉をローマ字で入力すると、高さ 7 ビーズの文字図案になります。色ごとの必要数付き。カンディやビーズ織りにも使えます。',
+            metaTitle: 'アイロンビーズ 文字図案メーカー',
+            metaDescription: '名前や言葉をローマ字で入力すると、アイロンビーズの文字図案に。高さ 7 ビーズ、パーラービーズやハマの実際の色で、色ごとの必要数付き。無料。',
+            faq: [
+                {q: '使える文字は？', a: 'A〜Z、0〜9、スペースと ! ? . , \' : - + & です。<3 と入力するとハートになります。ひらがな・カタカナ・漢字は使えません。'},
+                {q: 'どれくらいの長さになりますか？', a: 'ほとんどの文字は幅 5 ビーズで、そこに文字の間隔が加わります。4 文字・間隔 1 ビーズなら長さ約 23 ビーズ、これにふちが付きます。'},
+                {q: '名前は 1 枚のプレートに収まりますか？', a: '大きなプレートは 29 × 29 ピンです。間隔 1 ビーズなら 1 行に約 4 文字（ふちなしなら 5 文字）。長い名前は改行するか、プレートを 2 枚並べてください。'},
+            ]},
+        {slug: 'paarabiizu-iromihon', en: '/colors/perler', kind: 'chart', palette: 'perler',
+            h1: 'パーラービーズ 色見本',
+            intro: 'Perler Midi 5 mm の全 {n} 色を、品番・色名・カラーコードで一覧にしました。品番は米国 Perler のもので、日本の販売元の番号とは違う場合があります。画面の色は実物と少し違うので、まとめて買う前に実物で確かめてください。',
+            metaTitle: 'パーラービーズ 色見本（全色の品番一覧）',
+            metaDescription: 'パーラービーズ（Perler Midi）の全色を品番・色名・カラーコードで一覧に。写真からパーラービーズの図案をつくるときの色合わせにも使えます。無料。'},
     ],
     pt: [
         {slug: 'hama-beads-moldes', en: '/', kind: 'maker',
@@ -276,6 +339,21 @@ export const PAGES: Record<Locale, LocalePage[]> = {
             intro: 'Des modèles prêts à ouvrir et à imprimer. Chacun se convertit aux couleurs Perler, Hama, Artkal ou MARD, avec le comptage et une page par plaque.',
             metaTitle: 'Modèles de perles à repasser gratuits',
             metaDescription: 'Modèles de perles à repasser prêts à imprimer, dans les vraies couleurs Hama, Perler ou Artkal, avec le nombre de perles par couleur et une page par plaque.'},
+        {slug: 'lettres-perles-a-repasser', en: '/bead-letters', kind: 'letters', letters: FR_LETTERS,
+            h1: 'Lettres en perles à repasser',
+            intro: 'Tapez un prénom ou un mot et obtenez-le en modèle de perles à repasser, haut de 7 perles, avec le nombre de perles par couleur. Marche aussi pour le kandi, le métier à tisser et les bracelets brésiliens.',
+            metaTitle: 'Lettres en perles à repasser : prénoms et mots',
+            metaDescription: 'Tapez un prénom ou un mot et obtenez un modèle de lettres en perles à repasser, haut de 7 perles, aux vraies couleurs Hama ou Perler. Gratuit, à imprimer.',
+            faq: [
+                {q: 'Quels caractères sont pris en charge ?', a: 'De A à Z, de 0 à 9, l’espace et ! ? . , \' : - + &. Tapez <3 pour un cœur. Les lettres accentuées deviennent la lettre simple.'},
+                {q: 'Quelle longueur fera mon mot ?', a: 'La plupart des lettres font 5 perles de large, plus l’espace choisi : un mot de 4 lettres avec 1 perle d’écart fait environ 23 perles de long, plus la bordure.'},
+                {q: 'Un prénom tient-il sur une plaque ?', a: 'Une grande plaque fait 29 × 29 picots. Avec 1 perle d’écart, environ 4 lettres tiennent sur une ligne avec bordure, 5 sans. Pour un prénom plus long, passez à la ligne ou ajoutez une deuxième plaque.'},
+            ]},
+        {slug: 'nuancier-perles-hama', en: '/colors/hama', kind: 'chart', palette: 'hama',
+            h1: 'Nuancier des perles Hama',
+            intro: 'Les {n} couleurs des perles Hama Midi avec leur numéro, leur nom et leur valeur hexadécimale. À l’écran, les couleurs sont proches mais pas exactes : comparez avec de vraies perles avant une grosse commande.',
+            metaTitle: 'Nuancier perles Hama : toutes les couleurs',
+            metaDescription: 'Toutes les couleurs des perles à repasser Hama Midi avec numéro, nom et code hexadécimal. Puis transformez une photo en modèle Hama avec le nombre de perles.'},
     ],
     es: [
         {slug: 'hama-beads-plantillas', en: '/', kind: 'maker',

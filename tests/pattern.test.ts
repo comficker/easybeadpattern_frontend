@@ -465,3 +465,9 @@ test('pattern facts merge colours that land on the same bead', () => {
     expect(brandTotals(f, 'perler')[0]!.count).toBe(2)
     expect(f.boards).toEqual({cols: 1, rows: 1})
 })
+
+test('bead letters fold accents instead of dropping them', () => {
+    expect(normalise('Müller')).toBe('MULLER')
+    expect(normalise('Mariée')).toBe('MARIEE')
+    expect(normalise('Straße')).toBe('STRASSE')
+})

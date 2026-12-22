@@ -58,8 +58,12 @@ export const FONT_HEIGHT = 7
 export const SUPPORTED = Object.keys(G).join('')
 
 // "<3" is typed more often than the heart symbol.
+// Ä → A, É → E, ß → SS: the font has no accents, and dropping the letter
+// would turn "MÜLLER" into "MLLER".
+export const foldAccents = (text: string) => text.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
 export function normalise(text: string): string {
-    return text.toUpperCase().replace(/<3/g, '♥').split('').filter(ch => ch in G || ch === '\n').join('')
+    return foldAccents(text).replace(/<3/g, '♥').split('').filter(ch => ch in G || ch === '\n').join('')
 }
 
 export interface LetterOptions {
