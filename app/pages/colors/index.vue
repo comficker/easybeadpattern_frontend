@@ -17,7 +17,7 @@ useSeo({
   <section class="section section-first">
     <div class="wrap">
       <h1>Colour charts</h1>
-      <p class="listing-intro">Every colour code and name for each brand the maker supports.</p>
+      <p class="listing-intro">Every colour code and name for each brand the maker supports. Switching brands? See the <NuxtLink to="/convert">colour conversion charts</NuxtLink>.</p>
       <div class="pgrid chart-cards">
         <NuxtLink v-for="id in CHART_IDS" :key="id" :to="`/colors/${id}`" class="pcard">
           <div class="pcard-img">

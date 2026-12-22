@@ -337,6 +337,7 @@ details.more > * + * { margin-top: var(--sp-3); }
 .bead-row .count { font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
 .bead-dot { width: 20px; height: 20px; border-radius: 50%; position: relative; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
 .bead-dot::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+.search-input { height: var(--ctl-lg); min-width: 240px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--paper); color: inherit; font-size: var(--text-md); }
 .fact-table-wrap { overflow-x: auto; }
 .fact-table { border-collapse: collapse; font-size: var(--text-sm); min-width: 560px; }
 .fact-table th { text-align: left; font-weight: 500; color: var(--muted); padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); }

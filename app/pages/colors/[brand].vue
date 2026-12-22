@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {CHART_IDS, getBrand, type PaletteId} from '~/helper/beads/brands'
+import {CONVERSIONS, convertSlug} from '~/helper/beads/convert'
 
 const route = useRoute()
 const id = String(route.params.brand)
@@ -12,6 +13,7 @@ const noun = brand.unit === 'knot' ? 'floss' : 'bead'
 const picking = ref(false)
 const {owned, codes, toggle} = useInventory(computed(() => brand.id))
 const regular = brand.beads.filter(b => !b.special)
+const conversions = CONVERSIONS.filter(c => c.from === id || c.to === id)
 const special = brand.beads.filter(b => b.special)
 
 useSeo({
@@ -19,7 +21,19 @@ useSeo({
     description: `All ${brand.beads.length} ${brand.line} colours with code, name and hex value. Mark the ones you own, then turn an image into a ${brand.name} pattern.`,
     path: `/colors/${id}`,
     image: `/og/chart-${id}.png`,
-    jsonLd: [ldBreadcrumbs([{name: 'Colour charts', path: '/colors'}, {name: `${brand.name} ${noun} colour chart`}])],
+    jsonLd: [
+        {
+            '@context': 'https://schema.org',
+            '@type': 'Dataset',
+            name: `${brand.name} ${noun} colour chart`,
+            description: `All ${brand.beads.length} ${brand.line} colours with code, name and hex value.`,
+            url: `${useRuntimeConfig().public.siteUrl}/colors/${id}`,
+            isAccessibleForFree: true,
+            variableMeasured: ['colour code', 'colour name', 'hex value'],
+            ...(id === 'dmc' ? {} : {isBasedOn: 'https://github.com/maxcleme/beadcolors', license: 'https://opensource.org/licenses/MIT'}),
+        },
+        ldBreadcrumbs([{name: 'Colour charts', path: '/colors'}, {name: `${brand.name} ${noun} colour chart`}]),
+    ],
 })
 </script>
 
@@ -38,6 +52,10 @@ useSeo({
           <ClientOnly>{{ picking ? `Done (${codes.length} picked)` : codes.length ? `My colours (${codes.length})` : 'Mark the colours I have' }}<template #fallback>Mark the colours I have</template></ClientOnly>
         </button>
       </div>
+      <p v-if="conversions.length" class="muted small chart-hint">
+        Convert:
+        <template v-for="(c, i) in conversions" :key="convertSlug(c)"><template v-if="i"> · </template><NuxtLink :to="`/convert/${convertSlug(c)}`">{{ getBrand(c.from).name }} to {{ getBrand(c.to).name }}</NuxtLink></template>
+      </p>
       <p v-if="picking" class="muted small chart-hint">Tap every colour you own. The pattern makers can then use only these.</p>
 
       <div class="chart">
