@@ -121,13 +121,13 @@ const brandHref = (id: BrandId) => localeHref(p => p.brand === id, `/${getBrand(
       </nav>
 
       <nav class="footer-legal" :aria-label="ui ? legal.terms : 'Legal'">
-        <NuxtLink to="/privacy">{{ legal.privacy }}</NuxtLink>
-        <NuxtLink to="/terms">{{ legal.terms }}</NuxtLink>
-        <NuxtLink to="/dmca">{{ legal.dmca }}</NuxtLink>
+        <NuxtLink to="/privacy" target="_blank" rel="noopener">{{ legal.privacy }}</NuxtLink>
+        <NuxtLink to="/terms" target="_blank" rel="noopener">{{ legal.terms }}</NuxtLink>
+        <NuxtLink to="/dmca" target="_blank" rel="noopener">{{ legal.dmca }}</NuxtLink>
         <button type="button" class="link-btn" @click="consentOpen = true">{{ consentText.settings }}</button>
       </nav>
 
-      <p class="credit">{{ legal.creditBefore }} <a href="https://github.com/maxcleme/beadcolors">beadcolors</a> {{ legal.creditAfter }}</p>
+      <p class="credit">{{ legal.creditBefore }} <a href="https://github.com/maxcleme/beadcolors" target="_blank" rel="noopener">beadcolors</a> {{ legal.creditAfter }}</p>
     </div>
   </footer>
 </template>

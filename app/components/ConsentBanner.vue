@@ -28,7 +28,7 @@ onMounted(() => {
 
 <template>
   <div v-if="open" class="consent" role="dialog" aria-live="polite" :aria-label="t.title">
-    <p><strong>{{ t.title }}.</strong> {{ t.body }} <NuxtLink to="/privacy">{{ t.privacy }}</NuxtLink></p>
+    <p><strong>{{ t.title }}.</strong> {{ t.body }} <NuxtLink to="/privacy" target="_blank" rel="noopener">{{ t.privacy }}</NuxtLink></p>
     <div class="consent-actions">
       <button type="button" class="btn btn-small" @click="choose(false)">{{ t.reject }}</button>
       <button type="button" class="btn btn-small" @click="choose(true)">{{ t.accept }}</button>

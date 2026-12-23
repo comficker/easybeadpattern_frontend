@@ -16,7 +16,7 @@ useSeo({
 
         <section>
           <h2>Sending a takedown notice</h2>
-          <p>Send your notice through <a href="https://ninosaur.com/contact">ninosaur.com/contact</a> with "DMCA takedown" in the subject. Please include:</p>
+          <p>Send your notice through <a href="https://ninosaur.com/contact" target="_blank" rel="noopener">ninosaur.com/contact</a> with "DMCA takedown" in the subject. Please include:</p>
           <ul>
             <li>Your physical or electronic signature, as the copyright owner or someone allowed to act for them.</li>
             <li>The work you say is copied.</li>
@@ -51,7 +51,7 @@ useSeo({
         <section>
           <h2>False claims</h2>
           <p>Knowingly sending a false notice or counter-notice can make you liable for damages under 17 U.S.C. § 512(f). Only send one if you own the work or are authorised to act for the owner.</p>
-          <p>See also our <NuxtLink to="/terms">terms of use</NuxtLink>.</p>
+          <p>See also our <NuxtLink to="/terms" target="_blank" rel="noopener">terms of use</NuxtLink>.</p>
         </section>
       </div>
     </div>

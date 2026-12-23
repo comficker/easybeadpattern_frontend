@@ -51,7 +51,7 @@ const consentOpen = useState('consent-open', () => false)
 
         <section>
           <h2>Your rights</h2>
-          <p>Wherever you live, and in particular under the GDPR and UK GDPR, you can ask to see the data we hold about you, correct it, delete it, or get a copy, and you can withdraw consent to analytics at any time with the button above. You can delete any saved pattern yourself on <NuxtLink to="/my-patterns">My patterns</NuxtLink>. To delete your whole account, follow <a href="https://ninosaur.com/delete-account">ninosaur.com/delete-account</a>; we act on requests within 30 days. You can also complain to your local data protection authority.</p>
+          <p>Wherever you live, and in particular under the GDPR and UK GDPR, you can ask to see the data we hold about you, correct it, delete it, or get a copy, and you can withdraw consent to analytics at any time with the button above. You can delete any saved pattern yourself on <NuxtLink to="/my-patterns">My patterns</NuxtLink>. To delete your whole account, follow <a href="https://ninosaur.com/delete-account" target="_blank" rel="noopener">ninosaur.com/delete-account</a>; we act on requests within 30 days. You can also complain to your local data protection authority.</p>
         </section>
 
         <section>
@@ -61,7 +61,7 @@ const consentOpen = useState('consent-open', () => false)
 
         <section>
           <h2>Contact</h2>
-          <p>Questions about privacy: <a href="https://ninosaur.com/contact">ninosaur.com/contact</a>. If this policy changes, the date at the top changes with it.</p>
+          <p>Questions about privacy: <a href="https://ninosaur.com/contact" target="_blank" rel="noopener">ninosaur.com/contact</a>. If this policy changes, the date at the top changes with it.</p>
         </section>
       </div>
     </div>

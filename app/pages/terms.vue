@@ -42,7 +42,7 @@ useSeo({
 
         <section>
           <h2>Copyright complaints</h2>
-          <p>If a pattern here infringes your copyright, see our <NuxtLink to="/dmca">DMCA policy</NuxtLink>.</p>
+          <p>If a pattern here infringes your copyright, see our <NuxtLink to="/dmca" target="_blank" rel="noopener">DMCA policy</NuxtLink>.</p>
         </section>
 
         <section>
@@ -57,7 +57,7 @@ useSeo({
 
         <section>
           <h2>Changes and contact</h2>
-          <p>We may update these terms; the date at the top shows the latest version. Questions: <a href="https://ninosaur.com/contact">ninosaur.com/contact</a>. See also our <NuxtLink to="/privacy">privacy policy</NuxtLink>.</p>
+          <p>We may update these terms; the date at the top shows the latest version. Questions: <a href="https://ninosaur.com/contact" target="_blank" rel="noopener">ninosaur.com/contact</a>. See also our <NuxtLink to="/privacy" target="_blank" rel="noopener">privacy policy</NuxtLink>.</p>
         </section>
       </div>
     </div>
