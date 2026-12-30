@@ -10,7 +10,7 @@ import {CRAFTS, CRAFT_IDS, type CraftId} from '../app/helper/beads/crafts'
 import {BRAND_EXAMPLES, CRAFT_EXAMPLES, buildExample, sizeTable, wordFacts} from '../app/helper/beads/example'
 import {azLetter} from '../app/helper/az'
 import {licenseUrl} from '../app/helper/license'
-import {type RankedArt, bestPatterns} from '../app/helper/rank'
+import {type RankedArt, SITEMAP_FRESH, SITEMAP_PATTERNS, bestPatterns, showcase} from '../app/helper/rank'
 import {applyEdits, applySwaps, boardLabel, boardsOf, countBeads, floodRegion, gridFromMapNumbers, lineCells, matchToBeads, wordChart} from '../app/helper/beads/pattern'
 
 describe('brands', () => {
@@ -427,6 +427,13 @@ describe('bestPatterns', () => {
         const items = ['c', 'a', 'b'].map(n => art(n))
         expect(bestPatterns(items, 2, 0).map(a => a.name)).toEqual(['a', 'b'])
         expect(bestPatterns([...items].reverse(), 2, 0).map(a => a.name)).toEqual(['a', 'b'])
+    })
+    test('the sitemap is mostly strong patterns, not just new ones', () => {
+        expect(SITEMAP_FRESH).toBeLessThan(SITEMAP_PATTERNS / 2)
+    })
+    test('the showcase leaves out other people\'s characters, icon sets and repeats', () => {
+        const names = ['Apple Pie', 'Apple Pie on a Plate', 'Pikachu', 'Flowey', 'Barack Obama', '1-bit sword', 'Fox']
+        expect(showcase(names.map(n => art(n))).map(a => a.name)).toEqual(['Apple Pie', 'Fox'])
     })
 })
 

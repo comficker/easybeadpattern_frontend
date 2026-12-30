@@ -81,7 +81,8 @@ TLS: Let's Encrypt via certbot (auto-renew). DNS on Cloudflare, currently DNS-on
   Organization come from `app.vue`. Listing pages put the page number in title and description,
   404 past the last page, and use the first pattern's image. Share cards in `public/og/` are
   rendered by `bun run og` (`scripts/og.mjs`, needs local Chrome); re-run after changing titles,
-  crafts, brands or guides. Sitemap includes image entries for patterns. Rubik is self-hosted.
+  crafts, brands or guides. `/sitemap.xml` is an index of
+  `sitemap-pages.xml` and `sitemap-patterns.xml` (limits in `helper/rank.ts`); patterns carry image entries. Rubik is self-hosted.
 - **Performance** (Lighthouse mobile 96–99, desktop 99–100, a11y/BP/SEO 100): all CSS is inlined
   (`features.inlineStyles`), so keep styles in `main.css`, not in `<style scoped>` of client-only
   components (those can't be inlined and block render). Rubik has a metric-matched fallback
@@ -105,7 +106,7 @@ TLS: Let's Encrypt via certbot (auto-renew). DNS on Cloudflare, currently DNS-on
   maker (image mode) and pattern pages (`source` prop)
 - `app/pages/`: `/`, `/[brand]-bead-pattern-maker` (via `[slug].vue`), `/patterns` and the
   listing pages above, `/patterns/[id]`, `/colors`, `/colors/[brand]`
-- `server/api/` catalog endpoints, `server/routes/sitemap.xml.ts`
+- `server/api/` catalog endpoints, `server/routes/sitemap*.xml.ts`
 
 ## Conventions
 

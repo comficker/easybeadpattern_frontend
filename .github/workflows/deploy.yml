@@ -66,14 +66,14 @@ jobs:
       - name: Smoke test
         run: |
           sleep 3
-          for p in / /patterns /sitemap.xml; do
+          for p in / /patterns /sitemap.xml /sitemap-pages.xml /sitemap-patterns.xml; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "https://easybeadpattern.com$p")
             echo "$p $code"
             [ "$code" = 200 ] || exit 1
           done
 
       # Tell Bing (and Yandex, Seznam, Naver) what changed, straight after the
-      # smoke test -- which has already waited for /sitemap.xml to answer 200
+      # smoke test -- which has already waited for the sitemaps to answer 200
       # from the new build, so the list below is this release's, not the old
       # one's. The key is public by design: IndexNow verifies it by fetching
       # public/58f90d42b8981009e17bd2c2b1cf2798.txt from this very host.
@@ -102,8 +102,10 @@ jobs:
           else:
               print("key file never became reachable; pinging anyway")
 
-          urls = re.findall(r"<loc>([^<]+)</loc>", get(f"https://{HOST}/sitemap.xml"))
-          print(f"{len(urls)} URLs from the sitemap")
+          # /sitemap.xml is an index: read the files it points to.
+          locs = lambda u: re.findall(r"<loc>([^<]+)</loc>", get(u))
+          urls = [u for m in locs(f"https://{HOST}/sitemap.xml") for u in locs(m)]
+          print(f"{len(urls)} URLs from the sitemaps")
           for i in range(0, len(urls), 10000):
               body = json.dumps({
                   "host": HOST,

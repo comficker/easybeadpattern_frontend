@@ -1,19 +1,22 @@
 // Which patterns to submit in the sitemap.
 //
-// Submitting the whole library did not work: of ~2,000 pattern URLs sent in,
-// Google had never heard of 78% a month later (ops/seo/reports/
-// index-status-2026-11-18.md). A sitemap is a request, not a promise, and a
-// long one Google ignores earns the site less trust than a short one it
-// crawls. So the sitemap carries the patterns most likely to be worth a
-// result, and the rest rely on their links from /patterns/a-z and the theme,
-// size and level pages. Raise this as the indexed share goes up.
-export const SITEMAP_PATTERNS = 500
+// Submitting many did not work. Of ~2,000 sent in, Google had never heard of
+// 78% a month later (18/11); of the 500 sent after that, 413 were unknown and
+// none was indexed on 30/12, while 62 of the 84 main pages had not been seen
+// either (easybeadpattern/seo/index-2026-12-30.md). So the patterns file is
+// kept short until the main pages are in. The rest stay indexable and linked
+// from /patterns/a-z and the theme, size and level pages. Raise this once more
+// than half of sitemap-pages.xml is indexed.
+export const SITEMAP_PATTERNS = 100
 
-// Of those, this many seats go to the newest patterns whatever they score.
-// Without it a fresh batch can miss the sitemap entirely -- the 50 flowers and
-// animals added on 18/11 all scored below the cut, and new work is exactly
-// what is worth asking Google to come and look at.
-export const SITEMAP_FRESH = 100
+// Of those, this many seats go to the newest patterns whatever they score, so
+// a fresh batch is not missed. Keep it well under SITEMAP_PATTERNS: at 100 of
+// 100 the file would be the newest, not the strongest.
+export const SITEMAP_FRESH = 20
+
+// Listing pages with fewer patterns than this are not submitted. They are
+// still indexed from MIN_INDEX (server/utils/catalog.ts) up.
+export const SITEMAP_MIN_LIST = 12
 
 export interface RankedArt {
     name: string
@@ -49,4 +52,27 @@ export function bestPatterns<T extends RankedArt>(items: T[], limit = SITEMAP_PA
         .slice(0, limit - newest.length)
         .map(x => x.a)
     return [...newest, ...rest]
+}
+
+// Characters and brands that belong to someone else, and real people.
+const NOT_OURS = /minecraft|pok[eé]mon|pikachu|mario|luigi|sonic|zelda|kirby|marvel|iron man|thor|captain america|spider|batman|disney|mickey|hello kitty|sanrio|deku|midoriya|naruto|goku|among us|undertale|flowey|terraria|stardew|garfield|tom the cat|doge|snoopy|totoro|shrek|one[ -]piece|squirtle|litten|chocobo|chihiro|ghibli|adventure time|cuphead|minion|baymax|anime|fan-?art|cartoon|youtuber|meme|futurama|simpson|trump|obama|president|politic|celebrity|multipass|soda bottle|fanta|coca|pepsi/i
+
+// Finished-looking pieces, strongest first: named in plain letters, indexable,
+// at least three colours, not the 1-bit icon sets, and nobody else's character
+// or brand. Used by the showcase galleries and the sitemap.
+export function showcase<T extends RankedArt>(items: T[]): T[] {
+    const list = items
+        .filter(i => i.indexable && i.colors >= 3 && !/1-bit/i.test(i.name) && /^[\x20-\x7E’]+$/.test(i.name) && !NOT_OURS.test(`${i.name} ${i.tags.join(' ')}`))
+        .map(i => ({i, s: patternScore(i)}))
+        .sort((x, y) => y.s - x.s || x.i.name.localeCompare(y.i.name))
+        .map(x => x.i)
+    // One of each subject: not "Apple Pie" and "Apple Pie on a Plate", nor a
+    // sprite sheet's "Idle Down" and "Idle Side".
+    const seen = new Set<string>()
+    return list.filter((i) => {
+        const k = i.name.toLowerCase().replace(/\s+(on a plate|idle\b.*|walk\b.*|\d+\b.*)$/, '').trim()
+        if (seen.has(k)) return false
+        seen.add(k)
+        return true
+    })
 }
