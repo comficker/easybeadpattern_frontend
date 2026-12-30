@@ -6,6 +6,8 @@ import {BRAND_IDS, getBrand} from '../app/helper/beads/brands'
 import {brandFaq, brandSections, paletteFacts} from '../app/helper/beads/brandCopy'
 import {displayName, isIndexable, nameAll} from '../app/helper/names'
 import {pageWindow} from '../app/helper/pager'
+import {CRAFTS, CRAFT_IDS, type CraftId} from '../app/helper/beads/crafts'
+import {BRAND_EXAMPLES, CRAFT_EXAMPLES, buildExample, sizeTable, wordFacts} from '../app/helper/beads/example'
 import {azLetter} from '../app/helper/az'
 import {licenseUrl} from '../app/helper/license'
 import {type RankedArt, bestPatterns} from '../app/helper/rank'
@@ -470,4 +472,32 @@ test('bead letters fold accents instead of dropping them', () => {
     expect(normalise('Müller')).toBe('MULLER')
     expect(normalise('Mariée')).toBe('MARIEE')
     expect(normalise('Straße')).toBe('STRASSE')
+})
+
+describe('worked examples', () => {
+    const all = [
+        ...Object.entries(CRAFT_EXAMPLES).map(([id, s]) => ({s, craft: CRAFTS[id as CraftId], brand: getBrand(CRAFTS[id as CraftId].palettes[0]!)})),
+        ...BRAND_IDS.map(id => ({s: BRAND_EXAMPLES[id]!, craft: CRAFTS.fuse, brand: getBrand(id)})),
+    ]
+    test('every maker page has its own, and the bead list adds up', () => {
+        expect(new Set(all.map(a => a.s.text)).size).toBe(all.length)
+        for (const {s, craft, brand} of all) {
+            const ex = buildExample(s, brand, craft)
+            const placed = ex.grid.cells.filter(b => b >= 0).length
+            expect(ex.colours.length).toBe(s.background ? 2 : 1)
+            expect(ex.colours.reduce((n, c) => n + c.count, 0)).toBe(placed)
+        }
+    })
+    test('the peyote example is an even width', () => {
+        expect(buildExample(CRAFT_EXAMPLES.peyote, getBrand('seed'), CRAFTS.peyote).grid.width % 2).toBe(0)
+    })
+    test('size tables have a cell for every heading', () => {
+        for (const id of CRAFT_IDS) { const t = sizeTable(CRAFTS[id]); for (const r of t.rows) expect(r.length).toBe(t.head.length) }
+        expect(sizeTable(CRAFTS.loom).rows[2]!.slice(0, 3)).toEqual(['16', '17', '2.1 cm (0.8 in)'])
+        expect(sizeTable(CRAFTS.cross).rows[0]![2]).toBe('7.3 cm (2.9 in)')
+    })
+    test('word sizes come from the font', () => {
+        expect(wordFacts('EMMA').width).toBe(23)
+        expect(wordFacts('EMMA').boards).toBe(1)
+    })
 })

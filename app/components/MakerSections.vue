@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {BEADWORK_IDS, CRAFTS} from '~/helper/beads/crafts'
+import {IDEA_PAGES} from '~/helper/ideas'
 </script>
 
 <template>
@@ -19,6 +20,9 @@ import {BEADWORK_IDS, CRAFTS} from '~/helper/beads/crafts'
     <div class="wrap">
       <h2>Ready-made patterns</h2>
       <PatternGallery :page-size="12" />
+      <nav class="tags stack-top" aria-label="Pattern ideas">
+        <NuxtLink v-for="p in IDEA_PAGES" :key="p.slug" :to="`/${p.slug}`" class="tag">{{ p.h1 }}</NuxtLink>
+      </nav>
       <p class="stack-top"><NuxtLink to="/patterns" class="btn">See all patterns<Icon name="arrow-right" /></NuxtLink></p>
     </div>
   </section>
@@ -30,6 +34,7 @@ import {BEADWORK_IDS, CRAFTS} from '~/helper/beads/crafts'
         <NuxtLink v-for="id in BEADWORK_IDS" :key="id" :to="`/${CRAFTS[id].slug}`" class="tag"><Icon :name="CRAFTS[id].icon" />{{ CRAFTS[id].title }}</NuxtLink>
         <NuxtLink to="/bead-letters" class="tag"><Icon name="text" />Bead letters</NuxtLink>
         <NuxtLink :to="`/${CRAFTS.cross.slug}`" class="tag"><Icon :name="CRAFTS.cross.icon" />{{ CRAFTS.cross.title }}</NuxtLink>
+        <NuxtLink to="/perler-bead-pegboard" class="tag"><Icon name="layers" />Pegboard size calculator</NuxtLink>
       </nav>
     </div>
   </section>

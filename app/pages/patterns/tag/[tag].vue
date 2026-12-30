@@ -3,11 +3,12 @@ const route = useRoute()
 const id = String(route.params.tag)
 const page = computed(() => Math.max(1, Number(route.query.page) || 1))
 const filter = computed(() => ({tag: id, page: page.value, page_size: 24}))
-const [{data: theme, error}, {data}] = await Promise.all([
+const [{data: theme, error}, {data, error: listError}] = await Promise.all([
     useFetch<{ tag: { id_string: string; name: string; count: number }; related: { id_string: string; name: string; count: number }[]; minIndex: number }>(`/api/tags/${id}`, {key: `theme-${id}`}),
     usePatterns(`tag-${id}`, filter),
 ])
 
+assertLoaded(error.value, listError.value)
 const tag = theme.value?.tag
 if (error.value || !tag) throw createError({statusCode: 404, statusMessage: 'Theme not found', fatal: true})
 const name = tag.name

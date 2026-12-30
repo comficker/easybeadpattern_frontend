@@ -4,7 +4,8 @@ const level = String(route.params.level)
 if (!isLevel(level)) throw createError({statusCode: 404, statusMessage: 'Page not found', fatal: true})
 const page = computed(() => Math.max(1, Number(route.query.page) || 1))
 const filter = computed(() => ({level, page: page.value, page_size: 24, sort: 'small' as const}))
-const [{data: facets}, {data}] = await Promise.all([useFacets(), usePatterns(`level-${level}`, filter)])
+const [{data: facets, error}, {data, error: listError}] = await Promise.all([useFacets(), usePatterns(`level-${level}`, filter)])
+assertLoaded(error.value, listError.value)
 const info = LEVELS[level]
 const subject = `${info.name.toLowerCase()}`
 

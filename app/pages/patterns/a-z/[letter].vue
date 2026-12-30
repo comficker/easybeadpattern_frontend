@@ -5,10 +5,11 @@ const route = useRoute()
 const letter = String(route.params.letter).toUpperCase()
 if (!AZ_LETTERS.includes(letter)) throw createError({statusCode: 404, statusMessage: 'Page not found', fatal: true})
 
-const {data} = await useFetch<{
+const {data, error} = await useFetch<{
     letters: { letter: string; count: number }[]
     results: { id_string: string; name: string; width: number; height: number }[]
 }>('/api/az', {query: {letter}, key: `az-${letter}`})
+assertLoaded(error.value)
 
 const items = computed(() => data.value?.results ?? [])
 if (!items.value.length) throw createError({statusCode: 404, statusMessage: 'No patterns under this letter', fatal: true})

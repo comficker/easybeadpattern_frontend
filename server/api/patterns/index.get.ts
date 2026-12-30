@@ -1,7 +1,7 @@
 import {patternScore} from '../../../app/helper/rank'
 
-// Names of characters and brands that belong to someone else.
-const NOT_OURS = /minecraft|pok[eé]mon|pikachu|mario|luigi|sonic|zelda|kirby|marvel|iron man|thor|captain america|spider|batman|disney|mickey|hello kitty|sanrio|deku|midoriya|naruto|goku|among us|undertale|terraria|stardew|garfield|tom the cat|doge|snoopy|totoro|shrek|one[ -]piece|squirtle|litten|chocobo|chihiro|ghibli|adventure time|cuphead|minion|baymax|anime|fan-?art|cartoon|youtuber|meme/i
+// Characters and brands that belong to someone else, and real people.
+const NOT_OURS = /minecraft|pok[eé]mon|pikachu|mario|luigi|sonic|zelda|kirby|marvel|iron man|thor|captain america|spider|batman|disney|mickey|hello kitty|sanrio|deku|midoriya|naruto|goku|among us|undertale|terraria|stardew|garfield|tom the cat|doge|snoopy|totoro|shrek|one[ -]piece|squirtle|litten|chocobo|chihiro|ghibli|adventure time|cuphead|minion|baymax|anime|fan-?art|cartoon|youtuber|meme|futurama|simpson|trump|obama|president|politic|celebrity|multipass|soda bottle|fanta|coca|pepsi/i
 
 // Filtered, paginated pattern list from the cached catalog.
 // ?tag= ?size=WxH ?level=easy|medium|hard ?related=<id_string> ?sort=new|small|large ?page= ?page_size=

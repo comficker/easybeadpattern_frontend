@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const {data: facets} = await useFacets()
+const {data: facets, error} = await useFacets()
+assertLoaded(error.value)
 
 // Themes with enough patterns to have an indexed page, A to Z by first letter.
 const groups = computed(() => {

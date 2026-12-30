@@ -5,7 +5,8 @@ import {azPath} from '~/helper/az'
 // more than ten "Next" clicks from any hub, so Google never saw those URLs
 // ("unknown to Google" on most of /patterns/* in the 18/11 index report).
 // This index gives each one a link two clicks from every page of the site.
-const {data} = await useFetch<{ letters: { letter: string; count: number }[]; total: number }>('/api/az', {key: 'az-index'})
+const {data, error} = await useFetch<{ letters: { letter: string; count: number }[]; total: number }>('/api/az', {key: 'az-index'})
+assertLoaded(error.value)
 const letters = computed(() => data.value?.letters ?? [])
 const total = computed(() => data.value?.total ?? 0)
 

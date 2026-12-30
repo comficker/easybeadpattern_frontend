@@ -32,7 +32,7 @@ function swapTo(to: number) {
   <div class="field beadlist-field">
     <div class="beadlist-head">
       <h2 class="panel-title">{{ unit === 'bead' || !unit ? t.list.toBuy : 'Floss to buy' }}</h2>
-      <span class="beadlist-total">{{ unit === 'bead' || !unit ? t.list.total(total, counts.length) : `${total.toLocaleString()} ${units(unit, total)}, ${counts.length} colour${counts.length === 1 ? '' : 's'}` }}</span>
+      <span v-if="counts.length" class="beadlist-total">{{ unit === 'bead' || !unit ? t.list.total(total, counts.length) : `${total.toLocaleString()} ${units(unit, total)}, ${counts.length} colour${counts.length === 1 ? '' : 's'}` }}</span>
     </div>
     <ul v-if="counts.length" class="beadlist" role="listbox" :aria-label="t.list.aria(brandName)">
       <li

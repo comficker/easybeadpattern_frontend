@@ -6,8 +6,10 @@ const props = defineProps<{ page: IdeaPage }>()
 const p = props.page
 
 const query = (s: IdeaSection) => ({pick: 1, page_size: 8, ...(s.tag ? {tag: s.tag} : {}), ...(s.level ? {level: s.level} : {}), ...(s.sort ? {sort: s.sort} : {})})
-const results = await Promise.all(p.sections.map((s, i) =>
-    useFetch<PatternPage>('/api/patterns', {query: query(s), key: `ideas-${p.slug}-${i}`}).then(r => r.data)))
+const fetched = await Promise.all(p.sections.map((s, i) =>
+    useFetch<PatternPage>('/api/patterns', {query: query(s), key: `ideas-${p.slug}-${i}`})))
+assertLoaded(...fetched.map(r => r.error.value))
+const results = fetched.map(r => r.data)
 // Themes with too few finished pieces are dropped rather than shown thin.
 const sections = computed(() => p.sections
     .map((s, i) => ({...s, data: results[i]!.value}))

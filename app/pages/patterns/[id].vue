@@ -8,7 +8,7 @@ import type {ArtDetail, ArtRow} from '~/composables/useApi'
 
 const route = useRoute()
 const id = String(route.params.id)
-const [{data: entry}, {data: art, error}] = await Promise.all([
+const [{data: entry, error: entryError}, {data: art, error}] = await Promise.all([
     useFetch<ArtRow & { tagCounts: Record<string, number>; siblings: { id_string: string; width: number; height: number }[] }>(`/api/patterns/${id}`, {key: `entry-${id}`}),
     useFetch<ArtDetail>(`/coloring/shared-pages/${id}/`, {
         baseURL: apiBase(),
@@ -24,6 +24,7 @@ const [{data: entry}, {data: art, error}] = await Promise.all([
         }),
     }),
 ])
+assertLoaded(entryError.value, error.value)
 if (error.value || !art.value || !entry.value) throw createError({statusCode: 404, statusMessage: 'Pattern not found', fatal: true})
 
 // ?craft=kandi opens the pattern as that craft (links from the beadwork tools).

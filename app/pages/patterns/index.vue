@@ -4,7 +4,8 @@ import {alternatesFor} from '~/helper/i18n/pages'
 const route = useRoute()
 const page = computed(() => Math.max(1, Number(route.query.page) || 1))
 const filter = computed(() => ({page: page.value, page_size: 24}))
-const [{data: facets}, {data}] = await Promise.all([useFacets(), usePatterns('all', filter)])
+const [{data: facets, error}, {data, error: listError}] = await Promise.all([useFacets(), usePatterns('all', filter)])
+assertLoaded(error.value, listError.value)
 
 // A page past the end would repeat the last page under another URL.
 if (page.value > (data.value?.num_pages ?? 1)) throw createError({statusCode: 404, statusMessage: 'Page not found', fatal: true})

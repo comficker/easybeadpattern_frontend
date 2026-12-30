@@ -17,9 +17,10 @@ provide(BENCH_KEY, BENCH[locale])
 
 // The gallery shares the English catalogue; only the chrome is translated.
 const pageNum = computed(() => Math.max(1, Number(route.query.page) || 1))
-const {data} = page.kind === 'gallery'
+const {data, error} = page.kind === 'gallery'
     ? await usePatterns('all', computed(() => ({page: pageNum.value, page_size: 24})))
-    : {data: ref(null)}
+    : {data: ref(null), error: ref(null)}
+assertLoaded(error.value)
 if (page.kind === 'gallery' && pageNum.value > (data.value?.num_pages ?? 1)) {
     throw createError({statusCode: 404, statusMessage: 'Page not found', fatal: true})
 }
