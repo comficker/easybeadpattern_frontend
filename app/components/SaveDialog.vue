@@ -74,6 +74,7 @@ async function save() {
             }))
         }
         result.value = {id_string: art.id_string, status: art.status}
+        track('save_pattern', {visibility: share.value ? 'shared' : 'private', craft: props.craft.id, brand: props.brand.id})
     } catch (e: any) {
         error.value = e?.statusCode === 401 ? sv.errSession : sv.errFailed
     } finally {

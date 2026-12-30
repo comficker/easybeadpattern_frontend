@@ -82,8 +82,11 @@ async function useFile(file: File | undefined | null) {
     error.value = ''
     const {fileToDataUrl} = await import('~/helper/beads/source')
     try {
-        await setImage(await fileToDataUrl(file))
+        const url = await fileToDataUrl(file)
+        newImage = true
+        await setImage(url)
     } catch {
+        newImage = false
         error.value = t.unreadable
     }
 }
@@ -108,6 +111,8 @@ function onPaste(e: ClipboardEvent) {
     if (item) useFile(item.getAsFile())
 }
 
+// An image the visitor just picked, not one restored by the autosave.
+let newImage = false
 let timer: ReturnType<typeof setTimeout> | undefined
 watch(
     () => [img.value, settings.width, settings.removeBg, settings.brightness, settings.contrast, settings.saturation, aspect.value, craft.value.layout],
@@ -117,6 +122,11 @@ watch(
             if (!img.value) { imageSource.value = null; return }
             const {imageToSource} = await import('~/helper/beads/source')
             imageSource.value = imageToSource(img.value, {...settings, aspect: aspect.value, layout: craft.value.layout})
+            if (newImage) {
+                newImage = false
+                edited = false
+                track('create_pattern', {method: 'image', ...trackParams()})
+            }
         }, 60)
     },
 )
@@ -157,7 +167,22 @@ watch(craftId, c => {
     }
 })
 
+// --- analytics --------------------------------------------------------------
+const trackParams = () => ({craft: craftId.value, brand: brandId.value})
+// One event per pattern: the first bead on a blank board makes a pattern, a
+// change to anything else edits one.
+let edited = false
+function trackEdit(action: 'paint' | 'swap') {
+    if (edited) return
+    const blank = sourceColors.value === 0 && !Object.keys(edits.value).length
+    if (blank && tool.value === 'eraser') return
+    edited = true
+    if (blank) track('create_pattern', {method: 'draw', ...trackParams()})
+    else track('edit_pattern', {action, ...trackParams()})
+}
+
 function swap(from: number, to: number) {
+    trackEdit('swap')
     const next: Record<number, number> = {}
     for (const [k, v] of Object.entries(swaps.value)) next[+k] = v === from ? to : v
     if (!(from in next)) next[from] = to
@@ -216,7 +241,9 @@ function paint(cells: number[]) {
         e[i] = value
         changed = true
     }
-    if (changed) edits.value = e
+    if (!changed) return
+    trackEdit('paint')
+    edits.value = e
 }
 
 function undo() {
@@ -294,7 +321,7 @@ async function downloadPdf() {
     try {
         const {patternPdf} = await import('~/helper/beads/pdf')
         save(patternPdf(grid.value, brand.value, craft.value, props.title || t.untitled, site), `${fileBase.value}.pdf`)
-        track('download_pattern', {format: 'pdf', craft: craftId.value, brand: brandId.value})
+        track('download_pattern', {format: 'pdf', ...trackParams()})
     } finally {
         busy.value = false
     }
@@ -317,7 +344,7 @@ async function downloadPng(transparent: boolean) {
         blob = await patternSheet(grid.value, brand.value, c, props.title || t.untitled, site, mode.value)
     }
     save(blob, `${fileBase.value}${transparent ? '-beads' : ''}.png`)
-    track('download_pattern', {format: transparent ? 'png_beads' : 'png', craft: craftId.value, brand: brandId.value})
+    track('download_pattern', {format: transparent ? 'png_beads' : 'png', ...trackParams()})
 }
 
 // --- autosave (converter only) -----------------------------------------------
@@ -403,7 +430,7 @@ defineExpose({setImage})
       <details v-if="isImage || sourceColors > 0" class="more">
         <summary><Icon name="options" />{{ t.more }}<Icon name="arrow-down" class="chev" /></summary>
         <label v-if="hasSpecial" class="check"><input v-model="settings.special" type="checkbox"> {{ t.special }}</label>
-        <label class="check"><input v-model="settings.mine" type="checkbox" :disabled="!myColours.size"> {{ t.onlyMine(myColours.size) }}</label>
+        <label class="check"><input v-model="settings.mine" type="checkbox" :disabled="!myColours.size" @change="settings.mine && track('use_my_colours', trackParams())"> {{ t.onlyMine(myColours.size) }}</label>
         <button class="btn btn-small" @click="inventoryOpen = true"><Icon name="swatch" />{{ myColours.size ? t.editMine : t.pickMine }}</button>
         <template v-if="isImage">
         <div class="field">

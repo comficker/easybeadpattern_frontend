@@ -1,3 +1,4 @@
+import {cleanAddressBar, cleanUrl} from '../helper/clean-url'
 import {analyticsGranted} from '../helper/consent'
 
 // Firebase (GA4 property G-LV2P7252XL). The web config is public by design.
@@ -19,12 +20,12 @@ const queue: [string, Params?][] = []
 
 let applyConsent: ((granted: boolean) => void) | null = null
 
-// Called once from the client plugin. Page views are sent by GA itself
-// (enhanced measurement follows the router's history changes). The consent
-// default is set before getAnalytics(), so a visitor who has not accepted in
+// Called once from the client plugin. GA sends the first page
+// view itself; the plugin sends one for each later route. The consent
+// default is set before initializeAnalytics(), so a visitor who has not accepted in
 // the EEA/UK/CH sends only cookieless pings (gcs=G100) and gets no _ga cookie.
 export async function initAnalytics() {
-    const [{initializeApp}, {getAnalytics, isSupported, logEvent, setConsent}] = await Promise.all([
+    const [{initializeApp}, {initializeAnalytics, isSupported, logEvent, setConsent}] = await Promise.all([
         import('firebase/app'), import('firebase/analytics'),
     ])
     if (!(await isSupported())) return
@@ -33,7 +34,10 @@ export async function initAnalytics() {
         setConsent({analytics_storage: s, ad_storage: s, ad_user_data: s, ad_personalization: s})
     }
     applyConsent(analyticsGranted())
-    const analytics = getAnalytics(initializeApp(firebaseConfig))
+    // Second guard against sign-in tokens: GA reads the address bar and the referrer.
+    cleanAddressBar()
+    const referrer = cleanUrl(document.referrer)
+    const analytics = initializeAnalytics(initializeApp(firebaseConfig), referrer === document.referrer ? {} : {config: {page_referrer: referrer}})
     log = (name, params) => logEvent(analytics, name, params)
     for (const [name, params] of queue.splice(0)) log(name, params)
 }

@@ -25,7 +25,13 @@ function load() {
 function save() {
     try { localStorage.setItem(key.value, encodeDone(done.value)) } catch { /* storage blocked */ }
 }
+// Once per opening: someone is really building, not just looking.
+let marked = false
 function setDone(cells: number[], value: boolean) {
+    if (value && !marked) {
+        marked = true
+        track('build_mark', {craft: props.craft.id, brand: props.brand.id})
+    }
     const d = done.value.slice()
     for (const i of cells) if (props.grid.cells[i]! >= 0) d[i] = value ? 1 : 0
     done.value = d

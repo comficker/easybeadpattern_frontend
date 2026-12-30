@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {cleanAddressBar} from '~/helper/clean-url'
+
 useSeoMeta({title: 'Signing in', description: 'Signing in to EasyBeadPattern.', robots: 'noindex, nofollow'})
 
 const route = useRoute()
@@ -8,6 +10,8 @@ const error = ref('')
 onMounted(async () => {
     const access = String(route.query.access_token || '')
     const ref_ = String(route.query.refresh_token || '')
+    // Before analytics starts (it waits for app:mounted).
+    cleanAddressBar()
     if (route.query.auth_error || !access || !ref_) {
         error.value = route.query.auth_error === 'EMAIL_LINKED_TO_OTHER_AUTH'
             ? 'This email is already linked to another sign-in method.'

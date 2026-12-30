@@ -46,6 +46,21 @@ const dropped = computed(() => {
 })
 const letters = computed(() => normalise(text.value).replace(/\s/g, '').length)
 
+// One event per visit, once the visitor's own text has settled. The text
+// itself is never sent.
+let typed: ReturnType<typeof setTimeout> | undefined
+let made = false
+function onType() {
+    clearTimeout(typed)
+    if (made) return
+    typed = setTimeout(() => {
+        if (!letters.value || !brand.value) return
+        made = true
+        track('create_pattern', {method: 'letters', brand: brand.value.id})
+    }, 1500)
+}
+onBeforeUnmount(() => clearTimeout(typed))
+
 // An empty board while nothing is typed, so the controls stay in place.
 const blank: SourceGrid = {width: 23, height: 9, cells: new Array(23 * 9).fill(null)}
 const source = computed(() => textToSource({
@@ -78,7 +93,7 @@ watch([text, () => ({...wish}), spacing, padding], () => {
         <template #controls="{brand: b}">
           <div class="field letters-text">
             <label for="lt">{{ t.text }} <output>{{ t.count(letters) }}</output></label>
-            <textarea id="lt" v-model="text" rows="2" maxlength="60" spellcheck="false" autocomplete="off" :placeholder="t.placeholder" />
+            <textarea id="lt" v-model="text" rows="2" maxlength="60" spellcheck="false" autocomplete="off" :placeholder="t.placeholder" @input="onType" />
             <p class="muted small">{{ t.hint }}</p>
             <p v-if="dropped.length" class="error small">{{ t.leftOut }} {{ dropped.join(' ') }}</p>
             <div class="tags" role="group" :aria-label="t.examplesLabel">
