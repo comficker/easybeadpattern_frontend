@@ -35,6 +35,7 @@ const homeHref = computed(() => localeHref(p => p.kind === 'maker' && !p.brand, 
 const galleryHref = computed(() => localeHref(p => p.kind === 'gallery', '/patterns'))
 const consentOpen = useState('consent-open', () => false)
 const consentText = computed(() => CONSENT_TEXT[locale.value ?? 'en'])
+const {from: feedbackFrom, text: feedbackText} = useFeedback()
 const legal = computed(() => BENCH[locale.value ?? 'en'].footer)
 const brandHref = (id: BrandId) => localeHref(p => p.brand === id, `/${getBrand(id).slug}`)
 </script>
@@ -121,6 +122,7 @@ const brandHref = (id: BrandId) => localeHref(p => p.brand === id, `/${getBrand(
       </nav>
 
       <nav class="footer-legal" :aria-label="ui ? legal.terms : 'Legal'">
+        <button type="button" class="link-btn" @click="feedbackFrom = 'footer'">{{ feedbackText.title }}</button>
         <NuxtLink to="/privacy" target="_blank" rel="noopener">{{ legal.privacy }}</NuxtLink>
         <NuxtLink to="/terms" target="_blank" rel="noopener">{{ legal.terms }}</NuxtLink>
         <NuxtLink to="/dmca" target="_blank" rel="noopener">{{ legal.dmca }}</NuxtLink>

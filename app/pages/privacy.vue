@@ -13,7 +13,7 @@ const consentOpen = useState('consent-open', () => false)
     <div class="wrap">
       <div class="prose guide">
         <h1>Privacy policy</h1>
-        <p class="lead">Last updated 22 December 2026. EasyBeadPattern.com is run by Ninosaur, a small studio that also makes SimplePixelArt.com.</p>
+        <p class="lead">Last updated 30 December 2026. EasyBeadPattern.com is run by Ninosaur, a small studio that also makes SimplePixelArt.com.</p>
 
         <section>
           <h2>Your images stay in your browser</h2>
@@ -28,8 +28,13 @@ const consentOpen = useState('consent-open', () => false)
         </section>
 
         <section>
+          <h2>Feedback</h2>
+          <p>When you send feedback, we store what you wrote, the page you sent it from and the page's language. Leaving your email address is optional. We use it only to reply to your feedback, for example to thank you or to tell you when something is fixed. To have it deleted, write to <a href="mailto:hello@easybeadpattern.com">hello@easybeadpattern.com</a>.</p>
+        </section>
+
+        <section>
           <h2>Analytics</h2>
-          <p>We use Google Analytics (through Firebase) to count visits and see which tools, brands and downloads are used. It records pages viewed, the events we send (for example "downloaded a PDF"), your approximate location, device and browser. We do not send your images, patterns, name or email to it.</p>
+          <p>We use Google Analytics (through Firebase) to count visits and see which tools, brands and downloads are used. It records pages viewed, the events we send (for example "downloaded a PDF"), your approximate location, device and browser. We do not send your images, patterns, feedback, name or email to it.</p>
           <p>In the EEA, the UK and Switzerland, analytics cookies are off until you accept them; before that, Google only receives cookieless signals that cannot be tied to you. Elsewhere they are on by default. Bots and automated browsers are not counted.</p>
           <p><button type="button" class="btn btn-small" @click="consentOpen = true">Change cookie settings</button></p>
           <p>This site shows no ads.</p>
@@ -56,7 +61,7 @@ const consentOpen = useState('consent-open', () => false)
 
         <section>
           <h2>Children</h2>
-          <p>The tools need no account and collect nothing personal. Accounts are not meant for children under 13 (under 16 in the EEA) without a parent's permission.</p>
+          <p>The tools need no account and collect nothing personal unless you choose to leave an email address with feedback. Accounts are not meant for children under 13 (under 16 in the EEA) without a parent's permission.</p>
         </section>
 
         <section>

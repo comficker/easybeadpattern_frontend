@@ -194,6 +194,7 @@ h3 { font-size: var(--text-base); line-height: 1.3; font-weight: 600; }
 .site-footer .footer-legal { margin-top: var(--sp-5); display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
 .link-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .link-btn:hover { color: var(--ink); }
+.build-feedback { align-self: flex-start; }
 /* Cookie banner: a small card in the bottom-left corner, over nothing the
    page lays out, so it causes no shift and leaves the tool's buttons free. */
 .consent {

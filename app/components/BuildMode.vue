@@ -10,6 +10,7 @@ import {decodeDone, encodeDone, patternKey} from '~/helper/beads/progress'
 
 const props = defineProps<{ grid: BeadGrid; brand: Brand; craft: Craft; title: string }>()
 const emit = defineEmits<{ close: [] }>()
+const {from: feedbackFrom, text: feedbackText} = useFeedback()
 const bt = useBench().buildMode
 
 const key = computed(() => patternKey(props.grid, props.brand.id, props.craft.id))
@@ -133,6 +134,8 @@ async function keepAwake() {
 }
 function onVisible() { if (document.visibilityState === 'visible') keepAwake() }
 function onKey(e: KeyboardEvent) {
+    // The feedback form is open on top: its keys are not ours.
+    if (feedbackFrom.value) return
     if (e.key === 'Escape') emit('close')
     if (e.key === 'ArrowRight' && section.value < sectionCount.value - 1) section.value++
     if (e.key === 'ArrowLeft' && section.value > 0) section.value--
@@ -232,6 +235,7 @@ onBeforeUnmount(() => {
           <Icon :name="sectionLeft ? 'tick' : 'undo'" />{{ sectionLeft ? (byRow ? bt.rowDone : bt.boardDone) : (byRow ? bt.unmarkRow : bt.unmarkBoard) }}
         </button>
         <p class="muted small">{{ bt.hint }}</p>
+        <button type="button" class="link-btn muted small build-feedback" @click="feedbackFrom = 'build'">{{ feedbackText.title }}</button>
       </aside>
     </div>
   </div>
