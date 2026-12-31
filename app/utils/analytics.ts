@@ -20,8 +20,9 @@ const queue: [string, Params?][] = []
 
 let applyConsent: ((granted: boolean) => void) | null = null
 
-// Called once from the client plugin. GA sends the first page
-// view itself; the plugin sends one for each later route. The consent
+// Called once from the client plugin, when the bot gate opens. GA's own first
+// page view is off: the plugin sends one per route, the first included, because
+// the visitor may have moved on by the time GA loads. The consent
 // default is set before initializeAnalytics(), so a visitor who has not accepted in
 // the EEA/UK/CH sends only cookieless pings (gcs=G100) and gets no _ga cookie.
 export async function initAnalytics() {
@@ -37,7 +38,9 @@ export async function initAnalytics() {
     // Second guard against sign-in tokens: GA reads the address bar and the referrer.
     cleanAddressBar()
     const referrer = cleanUrl(document.referrer)
-    const analytics = initializeAnalytics(initializeApp(firebaseConfig), referrer === document.referrer ? {} : {config: {page_referrer: referrer}})
+    const analytics = initializeAnalytics(initializeApp(firebaseConfig), {
+        config: {send_page_view: false, ...(referrer === document.referrer ? {} : {page_referrer: referrer})},
+    })
     log = (name, params) => logEvent(analytics, name, params)
     for (const [name, params] of queue.splice(0)) log(name, params)
 }
@@ -49,9 +52,9 @@ export function setAnalyticsConsent(granted: boolean) {
 }
 
 // Safe to call anywhere: events before Firebase has loaded are queued, and
-// the server never sends any.
+// the server never sends any. A queued event keeps the page it happened on.
 export function track(name: string, params?: Params) {
     if (import.meta.server) return
     if (log) log(name, params)
-    else if (queue.length < 50) queue.push([name, params])
+    else if (queue.length < 50) queue.push([name, {page_location: cleanUrl(location.href), ...params}])
 }
