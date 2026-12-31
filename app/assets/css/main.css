@@ -381,6 +381,22 @@ details.more > * + * { margin-top: var(--sp-3); }
     .conv .bead-dot { width: 16px; height: 16px; }
     .conv .bead-dot::after { inset: 5px; }
 }
+/* All brands side by side: on a phone the base colour is a line of its own and
+   the other brands sit two by two under it, so nothing scrolls sideways. */
+.conv-base { margin-bottom: var(--sp-3); }
+.conv-all, .conv-tools-all { max-width: none; }
+.conv-all .conv-row { grid-template-columns: minmax(0, 1.8fr) repeat(4, minmax(0, 1fr)); }
+.conv-all .conv-row > span:last-child { text-align: left; }
+.conv-d { color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.conv-all .is-none strong, .conv-all .is-none .conv-d, .conv-all .is-none .conv-brand { color: var(--faint); font-weight: 400; }
+.conv-brand { display: none; color: var(--muted); font-size: var(--text-xs); }
+@media (max-width: 599px) {
+    .conv-all .conv-head { display: none; }
+    .conv-all .conv-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1) var(--sp-3); padding: var(--sp-2) 0; }
+    .conv-all .conv-row > span:first-child { grid-column: 1 / -1; }
+    .conv-all .conv-chunk { contain-intrinsic-size: auto 1900px; }
+    .conv-brand { display: inline; }
+}
 .fact-bead { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .fact-bead .bead-dot { flex: none; }
 .swap-panel { border-top: 1px solid var(--line); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }

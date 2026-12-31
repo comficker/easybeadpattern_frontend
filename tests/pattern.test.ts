@@ -3,6 +3,7 @@ import {FONT_HEIGHT, GLYPHS, normalise, textToSource} from '../app/helper/beads/
 import {decodeDone, encodeDone, patternKey} from '../app/helper/beads/progress'
 import {gridToArt} from '../app/helper/beads/share'
 import {BRAND_IDS, getBrand} from '../app/helper/beads/brands'
+import {convertTable, masterCsv, masterTable} from '../app/helper/beads/convert'
 import {brandFaq, brandSections, paletteFacts} from '../app/helper/beads/brandCopy'
 import {displayName, isIndexable, nameAll} from '../app/helper/names'
 import {pageWindow} from '../app/helper/pager'
@@ -506,5 +507,24 @@ describe('worked examples', () => {
     test('word sizes come from the font', () => {
         expect(wordFacts('EMMA').width).toBe(23)
         expect(wordFacts('EMMA').boards).toBe(1)
+    })
+})
+
+describe('all-brands conversion', () => {
+    test('one row per regular colour, every other brand, same match as the pair chart', () => {
+        for (const id of BRAND_IDS) {
+            const rows = masterTable(id)
+            expect(rows.length).toBe(getBrand(id).beads.filter(b => !b.special).length)
+            expect(rows[0]!.to.map(t => t.brand)).toEqual(BRAND_IDS.filter(b => b !== id))
+        }
+        const pair = convertTable({from: 'perler', to: 'hama'})
+        expect(masterTable('perler').map(r => r.to[0]!.bead.code)).toEqual(pair.map(r => r.to.code))
+    })
+    test('CSV has a header, one line per colour and equal columns', () => {
+        const rows = masterTable('nabbi')
+        const lines = masterCsv('nabbi', rows).trim().split('\n')
+        expect(lines.length).toBe(rows.length + 1)
+        expect(lines[0]!.split(',').length).toBe(3 + 4 * 4)
+        expect(lines[0]).toStartWith('nabbi_code,nabbi_name,nabbi_hex,perler_code')
     })
 })

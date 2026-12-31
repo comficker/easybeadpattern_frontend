@@ -1,5 +1,5 @@
 import {deltaE} from '../color'
-import {getBrand, type Bead, type BrandId} from './brands'
+import {BRAND_IDS, getBrand, type Bead, type BrandId} from './brands'
 import {nearestBead} from './pattern'
 
 // Cross-brand conversion: every regular colour of one brand and the closest
@@ -50,4 +50,29 @@ export function convertTable(c: Conversion): ConvertRow[] {
 export function convertStats(rows: ConvertRow[]) {
     const n = (q: MatchQuality) => rows.filter(r => r.q === q).length
     return {total: rows.length, veryClose: n('very close'), close: n('close'), near: n('near'), none: n('no close match')}
+}
+
+// One brand against all the others, for the all-brands chart on /convert.
+export interface MasterRow { from: Bead; to: { brand: BrandId; bead: Bead; d: number }[] }
+
+export function masterTable(base: BrandId): MasterRow[] {
+    const targets = BRAND_IDS.filter(id => id !== base)
+    const tables = targets.map(to => convertTable({from: base, to}))
+    return tables[0]!.map((r, i) => ({
+        from: r.from,
+        to: targets.map((brand, t) => ({brand, bead: tables[t]![i]!.to, d: tables[t]![i]!.d})),
+    }))
+}
+
+const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
+
+// Same rows as the chart, one line per colour, for a spreadsheet.
+export function masterCsv(base: BrandId, rows: MasterRow[]): string {
+    const head = [`${base}_code`, `${base}_name`, `${base}_hex`]
+    for (const t of rows[0]?.to ?? []) head.push(`${t.brand}_code`, `${t.brand}_name`, `${t.brand}_hex`, `${t.brand}_delta_e`)
+    const lines = rows.map(r => [
+        r.from.code, r.from.name, r.from.hex,
+        ...r.to.flatMap(t => [t.bead.code, t.bead.name, t.bead.hex, t.d.toFixed(1)]),
+    ])
+    return [head, ...lines].map(l => l.map(csvCell).join(',')).join('\n') + '\n'
 }
